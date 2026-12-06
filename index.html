@@ -142,22 +142,31 @@
             <label for="yearSelector" class="text-xs font-medium text-slate-400 mr-2">Year:</label>
             <select id="yearSelector" class="bg-transparent text-sm font-bold text-white focus:outline-none cursor-pointer">
               </select>
-            <script>
-  // Auto Year - No Limit sampai 2100
+<script>
+  // Auto Year - Betul-betul No Limit
+  function ensureYear(year){
+    const sel = document.getElementById('yearSelector');
+    if(!sel || !year) return;
+    year = parseInt(year);
+    if(sel.querySelector(option[value="${year}"])) return;
+    const opt = document.createElement('option');
+    opt.value = year;
+    opt.textContent = year;
+    opt.className = 'bg-slate-900';
+    sel.appendChild(opt);
+    const opts = Array.from(sel.options).sort((a,b)=> parseInt(a.value)-parseInt(b.value));
+    sel.innerHTML = '';
+    opts.forEach(o=>sel.appendChild(o));
+  }
+
   (function(){
     const sel = document.getElementById('yearSelector');
     if(!sel) return;
     const currentYear = new Date().getFullYear();
-    const startYear = 2024;
-    const endYear = 2100;
-    for(let y = startYear; y <= endYear; y++){
-      const opt = document.createElement('option');
-      opt.value = y;
-      opt.textContent = y;
-      opt.className = 'bg-slate-900';
-      if(y === currentYear) opt.selected = true;
-      sel.appendChild(opt);
+    for(let y = 2024; y <= currentYear + 10; y++){
+      ensureYear(y);
     }
+    sel.value = currentYear;
   })();
 </script>
           </div>
