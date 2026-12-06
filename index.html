@@ -87,11 +87,10 @@ https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js</head>
   </div>
 </div>
 <script>
-  if(sessionStorage.getItem('fleetstor_login')==='yes'){document.getElementById('loginGate').style.display='none';}
+  sessionStorage.removeItem('fleetstor_login');
   function checkPass(){
     var v=document.getElementById('loginPass').value;
     if(v==='fleetstor'){
-      sessionStorage.setItem('fleetstor_login','yes');
       document.getElementById('loginGate').style.display='none';
     } else {
       document.getElementById('loginError').style.display='block';
