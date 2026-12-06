@@ -73,7 +73,7 @@
       }
     }
   </style>
-</head>
+https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js</head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 <!-- PASSWORD GATE - FLEETSTOR -->
 <div id="loginGate" style="position:fixed;inset:0;z-index:9999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;">
@@ -975,7 +975,20 @@
     // 1. DEFAULT MASTER CATALOG & CONSTANTS
     // =========================================================================
     const STORAGE_KEY_ITEMS = 'stock_card_items_v2';
-    const STORAGE_KEY_TXS = 'stock_card_transactions_v2';
+    const STORAGE_KEY_TXS = 'stock_card_transactions_v2';const firebaseConfig = {
+  apiKey: "AIzaSyAHerY8UrB0SL0gvAuRYdPdJX4CvXTZeGI",
+  authDomain: "fleetstor-inhouse.firebaseapp.com",
+  databaseURL: "https://fleetstor-inhouse-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "fleetstor-inhouse",
+  storageBucket: "fleetstor-inhouse.firebasestorage.app",
+  messagingSenderId: "550506064200",
+  appId: "1:550506064200:web:ad9b39cd331827df96eb7d",
+  measurementId: "G-C9KZMEPNZ9"
+};
+let fbDb = null; let fbRef = null; let isApplyingRemote = false; let fbReady = false; let fbFirstLoadDone = false;
+try { firebase.initializeApp(firebaseConfig); fbDb = firebase.database(); fbRef = fbDb.ref('fleetstor/stock_v2'); fbReady = true; } catch(e){}
+function pushToFirebase(){ if(!fbReady  !fbRef  isApplyingRemote) return; try { fbRef.set({ items: state.items, transactions: state.transactions, updatedAt: Date.now() }); } catch(e){} }
+function startFirebaseSync(){ if(!fbReady || !fbRef) return; fbRef.on('value', (snap)=>{ const data = snap.val(); if(!data){ if(!fbFirstLoadDone){ fbFirstLoadDone = true; pushToFirebase(); } return; } fbFirstLoadDone = true; try { if(JSON.stringify(data.items) === JSON.stringify(state.items) && JSON.stringify(data.transactions) === JSON.stringify(state.transactions)) return; } catch(e){} isApplyingRemote = true; try { if(data.items) state.items = data.items; if(Array.isArray(data.transactions)) state.transactions = data.transactions; localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(state.items)); localStorage.setItem(STORAGE_KEY_TXS, JSON.stringify(state.transactions)); renderAll(); renderMonthTabs(); } finally { setTimeout(()=>{ isApplyingRemote = false; }, 100); } }); }
 
     const MONTHS = [
       'January', 'February', 'March', 'April', 'May', 'June',
@@ -1200,15 +1213,18 @@
 
       renderMonthTabs();
       renderAll();
+      startFirebaseSync();
     }
 
     function saveItemsToStorage() {
-      localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(state.items));
-    }
+  localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(state.items));
+  pushToFirebase();
+}
 
     function saveTransactionsToStorage() {
-      localStorage.setItem(STORAGE_KEY_TXS, JSON.stringify(state.transactions));
-    }
+  localStorage.setItem(STORAGE_KEY_TXS, JSON.stringify(state.transactions));
+  pushToFirebase();
+}
 
     function getTotalFleetProductCount() {
       return FLEET_CATEGORIES.reduce((sum, cat) => sum + (state.items.FLEET[cat]?.length || 0), 0);
