@@ -141,14 +141,25 @@
           <div class="flex items-center bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5">
             <label for="yearSelector" class="text-xs font-medium text-slate-400 mr-2">Year:</label>
             <select id="yearSelector" class="bg-transparent text-sm font-bold text-white focus:outline-none cursor-pointer">
-              <option value="2024" class="bg-slate-900">2024</option>
-              <option value="2025" class="bg-slate-900">2025</option>
-              <option value="2026" selected class="bg-slate-900">2026</option>
-              <option value="2027" class="bg-slate-900">2027</option>
-              <option value="2028" class="bg-slate-900">2028</option>
-              <option value="2029" class="bg-slate-900">2029</option>
-              <option value="2030" class="bg-slate-900">2030</option>
-            </select>
+              </select>
+            <script>
+  // Auto Year - No Limit sampai 2100
+  (function(){
+    const sel = document.getElementById('yearSelector');
+    if(!sel) return;
+    const currentYear = new Date().getFullYear();
+    const startYear = 2024;
+    const endYear = 2100;
+    for(let y = startYear; y <= endYear; y++){
+      const opt = document.createElement('option');
+      opt.value = y;
+      opt.textContent = y;
+      opt.className = 'bg-slate-900';
+      if(y === currentYear) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  })();
+</script>
           </div>
 
           <!-- Primary CTA: Record Stock IN/OUT -->
