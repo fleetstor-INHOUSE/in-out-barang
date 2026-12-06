@@ -1026,11 +1026,12 @@ function startFirebaseSync(){
       if(isTyping || modalOpen) return;
       isApplyingRemote = true;
       try{
-        if(data.items) state.items = data.items;
+        if(data.items && data.items.STORE && data.items.STORE['Welding Use'] && data.items.FLEET && data.items.FLEET['AIR FILTER']) state.items = data.items;
         if(Array.isArray(data.transactions)) state.transactions = data.transactions;
         state.transactions.forEach(tx=>{ if(tx && tx.date) ensureYear(parseInt(String(tx.date).split('-')[0])); });
         try{ localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(state.items)); }catch(e){}
         try{ localStorage.setItem(STORAGE_KEY_TXS, JSON.stringify(state.transactions)); }catch(e){}
+        if(!state.items  !state.items.STORE  !state.items.STORE['Welding Use'] || !state.items.STORE['Welding Use'].length){ state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS)); }
         renderAll(); renderMonthTabs();
       }finally{ setTimeout(()=>{ isApplyingRemote = false; }, 100); }
     }, 500);
