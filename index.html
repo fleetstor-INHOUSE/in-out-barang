@@ -1220,8 +1220,8 @@ function startFirebaseSync(){
             parsed.FLEET[cat] = (parsed.FLEET[cat] || []).filter(p => !deprecatedFleetCodes.has(p.code));
           });
 
-          state.items = parsed;
-          saveItemsToStorage();
+          if(!parsed  !parsed.STORE  !parsed.STORE['Welding Use']  !parsed.STORE['Welding Use'].length  !parsed.FLEET || !parsed.FLEET['AIR FILTER']){ state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS)); } else { state.items = parsed; }
+saveItemsToStorage();
         } else {
           saveItemsToStorage();
         }
