@@ -91,7 +91,7 @@
 <script>
   sessionStorage.removeItem('fleetstor_login');
   function checkPass(){
-    var v=document.getElementById('loginPass').value;
+    var v=document.getElementById('loginPass').value.trim().toLowerCase();
     if(v==='fleetstor'){
       document.getElementById('loginGate').style.display='none';
     } else {
