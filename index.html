@@ -1010,7 +1010,32 @@
 let fbDb = null; let fbRef = null; let isApplyingRemote = false; let fbReady = false; let fbFirstLoadDone = false;
 try { firebase.initializeApp(firebaseConfig); fbDb = firebase.database(); fbRef = fbDb.ref('fleetstor/stock_v2'); fbReady = true; } catch(e){}
 function pushToFirebase(){ if(!fbReady || !fbRef || isApplyingRemote) return; try { fbRef.set({ items: state.items, transactions: state.transactions, updatedAt: Date.now() }); } catch(e){} }
-function startFirebaseSync(){ if(!fbReady || !fbRef) return; fbRef.on('value', (snap)=>{ const data = snap.val(); if(document.getElementById('transactionModal') && !document.getElementById('transactionModal').classList.contains('hidden')) return; if(!data){ if(!fbFirstLoadDone){ fbFirstLoadDone = true; pushToFirebase(); } return; } fbFirstLoadDone = true; try { if(JSON.stringify(data.items) === JSON.stringify(state.items) && JSON.stringify(data.transactions) === JSON.stringify(state.transactions)) return; } catch(e){} isApplyingRemote = true; try { if(data.items) state.items = data.items; if(Array.isArray(data.transactions)) state.transactions = data.transactions; state.transactions.forEach(tx => { if(tx.date) ensureYear(parseInt(String(tx.date).split('-')[0])); }); localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(state.items)); localStorage.setItem(STORAGE_KEY_TXS, JSON.stringify(state.transactions)); renderAll(); renderMonthTabs(); } finally { setTimeout(()=>{ isApplyingRemote = false; }, 100); } }); },
+function startFirebaseSync(){
+  if(!fbReady || !fbRef) return;
+  let syncTimer = null;
+  fbRef.on('value', (snap)=>{
+    const data = snap.val();
+    if(!data){ if(!fbFirstLoadDone){ fbFirstLoadDone = true; pushToFirebase(); } return; }
+    fbFirstLoadDone = true;
+    try{ if(JSON.stringify(data.items)===JSON.stringify(state.items) && JSON.stringify(data.transactions)===JSON.stringify(state.transactions)) return; }catch(e){}
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(()=>{
+      const el = document.activeElement;
+      const isTyping = el && (el.tagName==='INPUT'  el.tagName==='SELECT'  el.tagName==='TEXTAREA');
+      const modalOpen = document.querySelector('.fixed.inset-0:not(.hidden)');
+      if(isTyping || modalOpen) return;
+      isApplyingRemote = true;
+      try{
+        if(data.items) state.items = data.items;
+        if(Array.isArray(data.transactions)) state.transactions = data.transactions;
+        state.transactions.forEach(tx=>{ if(tx && tx.date) ensureYear(parseInt(String(tx.date).split('-')[0])); });
+        try{ localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(state.items)); }catch(e){}
+        try{ localStorage.setItem(STORAGE_KEY_TXS, JSON.stringify(state.transactions)); }catch(e){}
+        renderAll(); renderMonthTabs();
+      }finally{ setTimeout(()=>{ isApplyingRemote = false; }, 100); }
+    }, 500);
+  });
+}
 
     const MONTHS = [
       'January', 'February', 'March', 'April', 'May', 'June',
