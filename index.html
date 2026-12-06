@@ -75,6 +75,31 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<!-- PASSWORD GATE - FLEETSTOR -->
+<div id="loginGate" style="position:fixed;inset:0;z-index:9999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:white;border-radius:16px;padding:28px;width:100%;max-width:360px;text-align:center;">
+    <div style="font-size:32px;">🏭</div>
+    <h2 style="font-size:20px;font-weight:800;margin:8px 0 4px;">FLEETSTOR IN-HOUSE</h2>
+    <p style="font-size:13px;color:#64748b;margin-bottom:16px;">Masukkan password untuk masuk</p>
+    <input id="loginPass" type="password" placeholder="Password" style="width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:16px;outline:none;text-align:center;" />
+    <button onclick="checkPass()" style="width:100%;margin-top:12px;background:#f59e0b;color:#0f172a;font-weight:800;padding:12px;border-radius:10px;border:none;cursor:pointer;">MASUK</button>
+    <p id="loginError" style="color:#e11d48;font-size:13px;margin-top:10px;display:none;">Password salah!</p>
+  </div>
+</div>
+<script>
+  if(sessionStorage.getItem('fleetstor_login')==='yes'){document.getElementById('loginGate').style.display='none';}
+  function checkPass(){
+    var v=document.getElementById('loginPass').value;
+    if(v==='fleetstor'){
+      sessionStorage.setItem('fleetstor_login','yes');
+      document.getElementById('loginGate').style.display='none';
+    } else {
+      document.getElementById('loginError').style.display='block';
+    }
+  }
+  document.getElementById('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter') checkPass();});
+</script>
+<!-- END PASSWORD GATE -->
 
   <!-- Print Header (Visible only when printing) -->
   <div class="hidden print-only border-b-2 border-slate-800 pb-3 mb-4 px-4 pt-2">
