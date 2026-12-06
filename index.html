@@ -1,0 +1,3018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>In-House Stock Card Management System</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for clean warehouse table browsing */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Clean Print Styles for Physical Stock Card Archiving */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .print-full-width {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      table {
+        page-break-inside: auto;
+      }
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+      thead {
+        display: table-header-group;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Print Header (Visible only when printing) -->
+  <div class="hidden print-only border-b-2 border-slate-800 pb-3 mb-4 px-4 pt-2">
+    <div class="flex justify-between items-end">
+      <div>
+        <h1 class="text-xl font-bold uppercase tracking-wide text-slate-900">IN-HOUSE STOCK CARD RECORD</h1>
+        <p id="printSubtitle" class="text-xs text-slate-600 mt-0.5">Annual Inventory Ledger</p>
+      </div>
+      <div class="text-right text-xs text-slate-600">
+        <p id="printDate"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Industrial Header Bar -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-3">
+          <div class="bg-amber-500 text-slate-950 p-2.5 rounded-xl shadow-inner flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">IN-HOUSE STOCK CARD</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-800 text-amber-400 border border-slate-700">STORE &amp; FLEET</span>
+            </div>
+            <p class="text-xs text-slate-400">12-Month Inventory Control &bull; Welding, Store &amp; Fleet Ledger</p>
+          </div>
+        </div>
+
+        <!-- Global Action Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Year Selector -->
+          <div class="flex items-center bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5">
+            <label for="yearSelector" class="text-xs font-medium text-slate-400 mr-2">Year:</label>
+            <select id="yearSelector" class="bg-transparent text-sm font-bold text-white focus:outline-none cursor-pointer">
+              <option value="2024" class="bg-slate-900">2024</option>
+              <option value="2025" class="bg-slate-900">2025</option>
+              <option value="2026" selected class="bg-slate-900">2026</option>
+              <option value="2027" class="bg-slate-900">2027</option>
+              <option value="2028" class="bg-slate-900">2028</option>
+              <option value="2029" class="bg-slate-900">2029</option>
+              <option value="2030" class="bg-slate-900">2030</option>
+            </select>
+          </div>
+
+          <!-- Primary CTA: Record Stock IN/OUT -->
+          <button onclick="openTransactionModal()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-sm px-4 py-2 rounded-xl shadow-sm transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Record IN / OUT</span>
+          </button>
+
+          <!-- Add Custom Item -->
+          <button onclick="openNewItemModal()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer" title="Add New Item or Fleet Product Code">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="headerAddItemBtnText" class="hidden sm:inline">+ New Item</span>
+          </button>
+
+          <!-- Export CSV -->
+          <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer" title="Export Current View to CSV / Excel">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span class="hidden md:inline">Export CSV</span>
+          </button>
+
+          <!-- Print -->
+          <button onclick="printStockCard()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer" title="Print Stock Card">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span class="hidden md:inline">Print</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 print-full-width">
+
+    <!-- Top Navigation: Main Section Tabs (STORE vs FLEET) & Data Utility -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-3 rounded-2xl shadow-sm border border-slate-200/80 no-print">
+      <!-- Primary Category Switcher -->
+      <div class="grid grid-cols-2 sm:inline-flex bg-slate-100 p-1.5 rounded-xl gap-1.5 w-full sm:w-auto">
+        <button id="tab-STORE" onclick="switchMainType('STORE')" class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition cursor-pointer bg-slate-900 text-white shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          <span>1. STORE</span>
+          <span id="badgeCountStore" class="text-xs px-1.5 py-0.5 rounded-md bg-slate-700 text-slate-200">21</span>
+        </button>
+        <button id="tab-FLEET" onclick="switchMainType('FLEET')" class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+          </svg>
+          <span>2. FLEET</span>
+          <span id="badgeCountFleet" class="text-xs px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-700">7</span>
+        </button>
+      </div>
+
+      <!-- Filter & Demo Data Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- STORE Filter Controls -->
+        <div id="storeTopFilterGroup" class="flex flex-wrap items-center gap-2">
+          <select id="storeTopCategoryFilter" onchange="onStoreCategoryFilterChange(this.value)" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition" title="Filter Store Category">
+            <option value="ALL">All Store (Welding &amp; Store Use)</option>
+            <option value="Welding Use">Welding Use</option>
+            <option value="Store Use">Store Use</option>
+          </select>
+
+          <select id="storeTopItemFilter" onchange="onStoreItemFilterChange(this.value)" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 max-w-[220px] sm:max-w-[260px] focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition" title="Filter Store Item">
+            <option value="ALL">All Store Items</option>
+          </select>
+
+          <button id="storeClearFilterBtn" onclick="clearStoreFilters()" class="hidden px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition cursor-pointer" title="Clear Store Filters">
+            Clear
+          </button>
+        </div>
+
+        <!-- FLEET Filter Controls -->
+        <div id="fleetTopSearchGroup" class="hidden flex flex-wrap items-center gap-2">
+          <select id="fleetTopCategoryFilter" onchange="onFleetCategoryFilterChange(this.value)" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition" title="Filter Fleet Category">
+            <option value="ALL">All 7 Fleet Categories</option>
+            <option value="AIR FILTER">1. AIR FILTER</option>
+            <option value="OIL FILTER">2. OIL FILTER</option>
+            <option value="MINYAK">3. MINYAK</option>
+            <option value="SPRAY">4. SPRAY</option>
+            <option value="STICKER LORI">5. STICKER LORI</option>
+            <option value="CAT">6. CAT</option>
+            <option value="LAIN-LAIN">7. LAIN-LAIN</option>
+          </select>
+
+          <select id="fleetTopItemFilter" onchange="onFleetCodeFilterChange(this.value)" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 max-w-[220px] sm:max-w-[260px] focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition" title="Filter Fleet Item / Product Code">
+            <option value="ALL">All Fleet Items</option>
+          </select>
+
+          <button id="fleetTopClearFilterBtn" onclick="clearFleetFilters()" class="hidden px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition cursor-pointer" title="Clear Fleet Filters">
+            Clear
+          </button>
+        </div>
+
+        <button onclick="confirmLoadDemoData()" class="text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition cursor-pointer" title="Reset or load sample demo records">
+          Load Demo Data
+        </button>
+      </div>
+    </div>
+
+    <!-- 12-Month Filter Bar (Divided by Month across the Year) -->
+    <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200/80 no-print">
+      <div class="flex items-center justify-between mb-2 px-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">1-Year Monthly Partition (<span id="labelSelectedYear">2026</span>)</span>
+        <span id="activeFilterLabel" class="text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full">Showing: Full Year (Jan – Dec)</span>
+      </div>
+      <div id="monthTabsContainer" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+
+    <!-- KPI Summary Strip -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- KPI 1: Total Catalog Items -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between print-shadow-none">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tracked Items</p>
+          <p id="kpiTotalItems" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <p id="kpiSectionSub" class="text-xs text-slate-500 mt-0.5">Store Inventory</p>
+        </div>
+        <div class="h-11 w-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 2: Total Stock IN -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between print-shadow-none">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Total Stock IN</p>
+          <p id="kpiTotalIn" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+          <p id="kpiInSub" class="text-xs text-slate-500 mt-0.5">Selected Period</p>
+        </div>
+        <div class="h-11 w-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 3: Total Stock OUT -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between print-shadow-none">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-rose-600">Total Stock OUT</p>
+          <p id="kpiTotalOut" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+          <p id="kpiOutSub" class="text-xs text-slate-500 mt-0.5">Selected Period</p>
+        </div>
+        <div class="h-11 w-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 4: Low / Zero Stock Alerts -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between print-shadow-none">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Low / Zero Stock</p>
+          <p id="kpiLowStock" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-0.5">Balance &le; 5 units</p>
+        </div>
+        <div class="h-11 w-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Item Filter Banner (Shown when user clicks a specific item to view its individual Stock Card) -->
+    <div id="selectedItemBanner" class="hidden bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold uppercase">INDIVIDUAL STOCK CARD</span>
+        <div>
+          <h2 id="bannerItemName" class="text-base font-bold text-white">2.6MM ROD WELDING</h2>
+          <p id="bannerItemCategory" class="text-xs text-slate-300">STORE &bull; WELDING USE</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button id="bannerEditProductBtn" onclick="editCurrentSelectedFleetProduct()" class="hidden bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer inline-flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+          <span>Edit Product</span>
+        </button>
+        <button onclick="openTransactionModalForCurrentItem()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
+          + Record IN/OUT for This Item
+        </button>
+        <button onclick="clearSelectedItem()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
+          Show All Items
+        </button>
+      </div>
+    </div>
+
+    <!-- SECTION A: ITEM CATALOG & BALANCES -->
+    <!-- For STORE: Two distinct side-by-side columns ("WELDING USE" and "STORE USE") -->
+    <section id="storeCatalogSection" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Store Stock Balance Overview</h2>
+          <p class="text-xs text-slate-500">Click any item row to inspect its dedicated 12-month Stock Card, click the Balance badge to adjust physical stock, or use quick +/- buttons.</p>
+        </div>
+      </div>
+
+      <div id="storeColumnsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Column 1: WELDING USE -->
+        <div id="weldingColumnCard" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col print-shadow-none">
+          <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <h3 class="text-sm font-bold tracking-wide uppercase">Column 1: Welding Use</h3>
+            </div>
+            <span id="weldingCountBadge" class="text-xs font-semibold bg-slate-700 text-amber-300 px-2.5 py-0.5 rounded-full">10 Items</span>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 px-3">Item Description</th>
+                  <th class="py-2.5 px-2 text-right text-sky-700" title="Opening Balance (Prior Year + Opening Stock)">Open</th>
+                  <th class="py-2.5 px-2 text-right text-emerald-700">IN</th>
+                  <th class="py-2.5 px-2 text-right text-rose-700">OUT</th>
+                  <th class="py-2.5 px-3 text-right">Bal</th>
+                  <th class="py-2.5 px-3 text-center no-print">Action</th>
+                </tr>
+              </thead>
+              <tbody id="weldingItemsTableBody" class="divide-y divide-slate-100 text-sm">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Column 2: STORE USE -->
+        <div id="storeUseColumnCard" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col print-shadow-none">
+          <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              <h3 class="text-sm font-bold tracking-wide uppercase">Column 2: Store Use</h3>
+            </div>
+            <span id="storeUseCountBadge" class="text-xs font-semibold bg-slate-700 text-sky-300 px-2.5 py-0.5 rounded-full">11 Items</span>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 px-3">Item Description</th>
+                  <th class="py-2.5 px-2 text-right text-sky-700" title="Opening Balance (Prior Year + Opening Stock)">Open</th>
+                  <th class="py-2.5 px-2 text-right text-emerald-700">IN</th>
+                  <th class="py-2.5 px-2 text-right text-rose-700">OUT</th>
+                  <th class="py-2.5 px-3 text-right">Bal</th>
+                  <th class="py-2.5 px-3 text-center no-print">Action</th>
+                </tr>
+              </thead>
+              <tbody id="storeUseItemsTableBody" class="divide-y divide-slate-100 text-sm">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- For FLEET: 7 Main Categories, each open for unlimited Product Codes / Models -->
+    <section id="fleetCatalogSection" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base font-bold text-slate-900">Fleet 7 Categories &amp; Product Codes</h2>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200">Open Product Registry</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Add, edit, arrange, or filter product codes across all 7 categories (e.g., <span class="font-semibold text-slate-700">AIR FILTER &rarr; A-2608</span>) to manage your 12-month Stock Card.</p>
+          </div>
+
+          <!-- Prominent Add & Manage/Edit Fleet Product Controls -->
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <button onclick="openFleetDirectoryModal()" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              <span>Manage / Edit Fleet Products</span>
+            </button>
+
+            <button onclick="openNewItemModal('FLEET')" class="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>+ Add Fleet Product</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dedicated Fleet Filter Bar (Category Pills + Category Dropdown + Product Code Dropdown + Quick Code Search) -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-3 no-print">
+          <!-- Category Quick Pills -->
+          <div id="fleetCategoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Dropdown & Quick Code Search Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <!-- 1. Fleet Category Dropdown -->
+            <div class="sm:col-span-4">
+              <label for="fleetCategoryQuickFilter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">1. Filter by Fleet Category</label>
+              <select id="fleetCategoryQuickFilter" onchange="onFleetCategoryFilterChange(this.value)" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                <option value="ALL">All 7 Fleet Categories</option>
+                <option value="AIR FILTER">1. AIR FILTER</option>
+                <option value="OIL FILTER">2. OIL FILTER</option>
+                <option value="MINYAK">3. MINYAK</option>
+                <option value="SPRAY">4. SPRAY</option>
+                <option value="STICKER LORI">5. STICKER LORI</option>
+                <option value="CAT">6. CAT</option>
+                <option value="LAIN-LAIN">7. LAIN-LAIN</option>
+              </select>
+            </div>
+
+            <!-- 2. Product Code Dropdown + Quick Edit Selected Product Button -->
+            <div class="sm:col-span-4">
+              <label for="fleetCodeQuickFilter" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">2. Filter by Product Code</label>
+              <div class="flex items-center gap-1.5">
+                <select id="fleetCodeQuickFilter" onchange="onFleetCodeFilterChange(this.value)" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                  <option value="ALL">All Product Codes</option>
+                  <!-- Populated dynamically via JS -->
+                </select>
+                <button id="fleetEditSelectedCodeBtn" onclick="editCurrentSelectedFleetProduct()" class="hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-xl text-xs font-extrabold transition cursor-pointer" title="Edit Selected Fleet Product">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                  <span>Edit Product</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Quick Code Search Input & Clear Button -->
+            <div class="sm:col-span-4 flex items-end gap-2">
+              <div class="relative flex-1">
+                <label for="fleetCodeSearchInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">3. Quick Code Search</label>
+                <div class="relative">
+                  <input type="text" id="fleetCodeSearchInput" oninput="onFleetCodeSearchInput(this.value)" placeholder="Type code e.g. A-2608..." class="w-full pl-8 pr-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+              </div>
+
+              <button id="fleetClearFilterBtn" onclick="clearFleetFilters()" class="hidden shrink-0 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition cursor-pointer" title="Clear Fleet Category & Code Filters">
+                Clear Filter
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 Fleet Category Cards Grid -->
+      <div id="fleetCategoriesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- SECTION B: DETAILED STOCK CARD TRANSACTION LEDGER -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden print-shadow-none">
+      <div class="px-4 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">
+            Stock Card Transaction Ledger &mdash; <span id="ledgerTitleScope" class="text-slate-700">STORE (2026)</span>
+          </h3>
+          <p class="text-xs text-slate-500">Chronological record of Date, Month, Item, Particular, Opening Bal, IN, OUT, Running Balance, and Remarks.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <!-- Direct Movement Reset Button -->
+          <div class="inline-flex items-center bg-slate-200/80 p-1 rounded-xl gap-1" role="group" aria-label="Show All Stock Movements">
+            <button type="button" id="btnDirFilter-ALL" onclick="setLedgerDirectionFilter('ALL')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-2xs transition cursor-pointer">
+              ALL
+            </button>
+          </div>
+
+          <!-- Sub-category filter when in STORE mode -->
+          <select id="storeSubFilter" onchange="onStoreCategoryFilterChange(this.value)" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="ALL">All Store Categories</option>
+            <option value="Welding Use">Welding Use Only</option>
+            <option value="Store Use">Store Use Only</option>
+          </select>
+
+          <!-- Item filter when in STORE mode -->
+          <select id="storeLedgerItemFilter" onchange="onStoreItemFilterChange(this.value)" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 max-w-[200px] focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="ALL">All Store Items</option>
+          </select>
+
+          <!-- Category filter when in FLEET mode -->
+          <select id="fleetSubFilter" onchange="onFleetLedgerFilterChange(this.value)" class="hidden text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="ALL">All 7 Fleet Categories</option>
+            <option value="AIR FILTER">AIR FILTER</option>
+            <option value="OIL FILTER">OIL FILTER</option>
+            <option value="MINYAK">MINYAK</option>
+            <option value="SPRAY">SPRAY</option>
+            <option value="STICKER LORI">STICKER LORI</option>
+            <option value="CAT">CAT</option>
+            <option value="LAIN-LAIN">LAIN-LAIN</option>
+          </select>
+
+          <!-- Product Code filter when in FLEET mode -->
+          <select id="fleetLedgerCodeFilter" onchange="onFleetCodeFilterChange(this.value)" class="hidden text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="ALL">All Product Codes</option>
+          </select>
+
+          <button onclick="openTransactionModal()" class="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
+            <span>+ Add Record</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ledger Month Filter Bar -->
+      <div class="px-4 py-2.5 bg-white border-b border-slate-200 flex flex-col sm:flex-row sm:items-center gap-2 no-print">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0">Filter by Month:</span>
+        <div id="ledgerMonthTabsContainer" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+              <th class="py-3 px-3.5">Date</th>
+              <th class="py-3 px-3">Month</th>
+              <th class="py-3 px-3">Category</th>
+              <th class="py-3 px-3.5" id="ledgerColItemHeader">Item / Product Code</th>
+              <th class="py-3 px-3.5">PARTICULAR</th>
+              <th class="py-3 px-3 text-right text-sky-700">Opening Bal</th>
+              <th class="py-3 px-3 text-right text-emerald-700">IN</th>
+              <th class="py-3 px-3 text-right text-rose-700">OUT</th>
+              <th class="py-3 px-3.5 text-right">Balance</th>
+              <th class="py-3 px-3.5">Remarks</th>
+              <th class="py-3 px-3 text-center no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="transactionLedgerBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyLedgerState" class="hidden py-12 px-4 text-center">
+        <div class="mx-auto h-12 w-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <h4 class="text-sm font-bold text-slate-800">No Stock Card Records Found</h4>
+        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">There are no stock IN or OUT transactions matching your current year, month, or item filter.</p>
+        <div class="mt-4 flex justify-center gap-2 no-print">
+          <button onclick="openTransactionModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer">
+            + Record First Transaction
+          </button>
+          <button onclick="resetFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 mt-8 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <p>In-House Stock Card Management System &bull; Auto-saved locally in your browser.</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <button onclick="backupJSON()" class="text-slate-700 hover:text-slate-950 font-semibold hover:underline cursor-pointer">Backup JSON</button>
+        <span>&bull;</span>
+        <label class="text-slate-700 hover:text-slate-950 font-semibold hover:underline cursor-pointer">
+          <span>Restore JSON</span>
+          <input type="file" accept=".json" onchange="restoreJSON(event)" class="hidden" />
+        </label>
+        <span>&bull;</span>
+        <button onclick="confirmClearAllData()" class="text-rose-600 hover:underline cursor-pointer">Clear All Stored Records</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: RECORD / EDIT STOCK IN / OUT -->
+  <div id="transactionModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="modalTxTitle" class="text-base font-bold">Record Stock IN / OUT</h3>
+          <p class="text-xs text-slate-400">Enter stock movement details for Store or Fleet</p>
+        </div>
+        <button onclick="closeTransactionModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="transactionForm" onsubmit="saveTransaction(event)" class="p-5 space-y-4">
+        <input type="hidden" id="editTxId" value="" />
+
+        <!-- Row 1: Type (STORE / FLEET) & Category -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">1. Section Type *</label>
+            <select id="txMainType" onchange="onModalMainTypeChange()" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+              <option value="STORE">STORE</option>
+              <option value="FLEET">FLEET</option>
+            </select>
+          </div>
+
+          <div id="txSubCategoryGroup">
+            <label id="txSubCategoryLabel" class="block text-xs font-bold uppercase text-slate-600 mb-1">2. Category *</label>
+            <select id="txSubCategory" onchange="populateModalItemsDropdown()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+              <!-- Populated dynamically for STORE (2 cols) or FLEET (7 categories) -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Item / Product Code Selection -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label id="txItemNameLabel" class="block text-xs font-bold uppercase text-slate-600">3. Item Description *</label>
+            <button type="button" onclick="quickAddFromTxModal()" class="text-[11px] font-bold text-sky-600 hover:text-sky-800 hover:underline cursor-pointer">
+              + New Product / Item
+            </button>
+          </div>
+          <select id="txItemName" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- Row 3: Date & Movement Type (IN / OUT) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">4. Date (Auto-sets Month) *</label>
+            <input type="date" id="txDate" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">5. Movement Type *</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="txDirection" value="IN" checked onchange="toggleDirectionStyle()" class="peer sr-only" />
+                <div id="radioInLabel" class="text-center py-2 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-xs transition">
+                  + STOCK IN
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="txDirection" value="OUT" onchange="toggleDirectionStyle()" class="peer sr-only" />
+                <div id="radioOutLabel" class="text-center py-2 px-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-600 font-bold text-xs transition">
+                  - STOCK OUT
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Quantity & Particular -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">6. Quantity *</label>
+            <input type="number" id="txQty" min="0.01" step="any" required placeholder="e.g. 10" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">7. Particular *</label>
+            <input type="text" id="txParticular" oninput="forceUppercaseInput(this)" required placeholder="E.G. DO#4521 / LORRY WXY 1234 / SITE A" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl uppercase font-medium focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+        </div>
+
+        <!-- Row 5: Remarks -->
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">8. Remarks</label>
+          <input type="text" id="txRemarks" oninput="forceUppercaseInput(this)" placeholder="OPTIONAL NOTES (E.G. RECEIVED BY AHMAD, URGENT REPAIR...)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl uppercase focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+
+        <!-- Submit Buttons -->
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeTransactionModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-sm transition cursor-pointer">
+            Save Stock Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD / EDIT CUSTOM ITEM OR FLEET PRODUCT CODE -->
+  <div id="newItemModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="newItemModalTitle" class="text-base font-bold">Add Custom Item / Fleet Product</h3>
+          <p id="newItemModalSub" class="text-xs text-slate-400">Insert new product code or item into Store or Fleet</p>
+        </div>
+        <button onclick="closeNewItemModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveNewItem(event)" class="p-5 space-y-4">
+        <input type="hidden" id="editItemOldCode" value="" />
+        <input type="hidden" id="editItemOldCat" value="" />
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">1. Section Type *</label>
+          <select id="newItemMainType" onchange="onNewItemMainTypeChange()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="STORE">STORE</option>
+            <option value="FLEET">FLEET</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="newItemCatLabel" class="block text-xs font-bold uppercase text-slate-600 mb-1">2. Category *</label>
+          <select id="newItemSubCategory" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <!-- Populated dynamically based on STORE or FLEET -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label id="newItemNameLabel" class="block text-xs font-bold uppercase text-slate-600 mb-1">3. Product Code / Item Name *</label>
+            <input type="text" id="newItemName" oninput="forceUppercaseInput(this)" required placeholder="E.G. A-2608" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl uppercase font-bold focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+
+          <div id="newItemUnitGroup">
+            <label for="newItemUnit" class="block text-xs font-bold uppercase text-slate-600 mb-1">Unit (UOM)</label>
+            <select id="newItemUnit" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+              <option value="PCS">PCS</option>
+              <option value="LITER">LITER</option>
+              <option value="BOTTLE">BOTTLE</option>
+              <option value="TIN">TIN</option>
+              <option value="ROLL">ROLL</option>
+              <option value="SET">SET</option>
+              <option value="BOX">BOX</option>
+              <option value="DRUM">DRUM</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="newItemModelGroup">
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">4. Vehicle / Model / Specification Note (Optional)</label>
+          <input type="text" id="newItemModelNote" oninput="forceUppercaseInput(this)" placeholder="E.G. HINO 500 / ISUZU NPR / 15W-40" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl uppercase focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+
+        <div id="newItemOpeningGroup">
+          <label id="newItemOpeningLabel" class="block text-xs font-bold uppercase text-slate-600 mb-1">5. Opening Stock Quantity (Optional)</label>
+          <input type="number" id="newItemOpeningQty" min="0" step="any" placeholder="0 (Leave blank or 0 if none)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          <p id="newItemOpeningHint" class="text-[11px] text-slate-500 mt-1">Creates an initial Opening Stock IN entry if greater than 0.</p>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeNewItemModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" id="newItemSubmitBtn" class="px-5 py-2 text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl shadow-sm transition cursor-pointer">
+            Save Product / Item
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2B: FLEET PRODUCT DIRECTORY & BULK/QUICK EDIT MANAGER -->
+  <div id="fleetDirectoryModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-bold">Fleet Product Directory &amp; Editor</h3>
+            <span id="dirTotalBadge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500 text-slate-950">0 Products</span>
+          </div>
+          <p class="text-xs text-slate-400">View, arrange place, add, edit, or delete products across all 7 Fleet categories in one place.</p>
+        </div>
+        <button onclick="closeFleetDirectoryModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Filter & Add Toolbar -->
+      <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
+          <select id="dirCategoryFilter" onchange="renderFleetDirectoryTable()" class="text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="ALL">All 7 Fleet Categories</option>
+            <option value="AIR FILTER">1. AIR FILTER</option>
+            <option value="OIL FILTER">2. OIL FILTER</option>
+            <option value="MINYAK">3. MINYAK</option>
+            <option value="SPRAY">4. SPRAY</option>
+            <option value="STICKER LORI">5. STICKER LORI</option>
+            <option value="CAT">6. CAT</option>
+            <option value="LAIN-LAIN">7. LAIN-LAIN</option>
+          </select>
+
+          <div class="relative flex-1 min-w-[180px]">
+            <input type="text" id="dirSearchInput" oninput="renderFleetDirectoryTable()" placeholder="Search product code or vehicle model..." class="w-full pl-8 pr-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <button onclick="addNewFromDirectory()" class="inline-flex items-center justify-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs transition cursor-pointer shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>+ Add New Fleet Product</span>
+        </button>
+      </div>
+
+      <!-- Product Directory Table -->
+      <div class="overflow-y-auto flex-1">
+        <table class="w-full text-left border-collapse">
+          <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600 z-10">
+            <tr>
+              <th class="py-2.5 px-3 text-center w-24">Arrange Place</th>
+              <th class="py-2.5 px-3">Category</th>
+              <th class="py-2.5 px-3">Product Code / Name</th>
+              <th class="py-2.5 px-3">Vehicle / Model / Spec Note</th>
+              <th class="py-2.5 px-3 text-center">Unit</th>
+              <th class="py-2.5 px-3 text-right text-sky-700">Opening Bal</th>
+              <th class="py-2.5 px-3 text-right">Balance</th>
+              <th class="py-2.5 px-4 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="fleetDirectoryTableBody" class="divide-y divide-slate-100 text-xs">
+            <!-- Populated dynamically via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: EDIT STOCK BALANCE (STORE & FLEET) -->
+  <div id="openingBalanceModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Edit Stock Balance</h3>
+          <p id="obModalSub" class="text-xs text-slate-400">Adjust current stock balance to match physical store count</p>
+        </div>
+        <button onclick="closeOpeningBalanceModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveEditedBalance(event)" class="p-5 space-y-4">
+        <input type="hidden" id="obMainType" value="" />
+        <input type="hidden" id="obSubCategory" value="" />
+        <input type="hidden" id="obItemName" value="" />
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <p id="obItemCategoryTag" class="text-[11px] font-bold uppercase tracking-wider text-sky-700">STORE • WELDING USE</p>
+          <p id="obItemTitle" class="text-sm font-extrabold text-slate-900 mt-0.5">2.6MM ROD WELDING</p>
+        </div>
+
+        <div>
+          <label for="obQtyInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">Actual Physical Stock Balance (<span id="obYearLabel">2026</span>) *</label>
+          <input type="number" id="obQtyInput" min="0" step="any" required placeholder="0" oninput="updateBalanceDiffPreview()" class="w-full px-3 py-2.5 text-base bg-slate-50 border border-slate-300 rounded-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          <p class="text-[11px] text-slate-500 mt-1">Current System Balance: <span id="obCurrentBalHint" class="font-bold text-slate-700">0</span> <span id="obDiffPreview" class="ml-1.5 font-bold"></span></p>
+        </div>
+
+        <div>
+          <label for="obReasonInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">Particular / Adjustment Reason (Optional)</label>
+          <input type="text" id="obReasonInput" oninput="forceUppercaseInput(this)" placeholder="E.G. PHYSICAL STOCK COUNT / MISSED ITEM OUT" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl uppercase font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeOpeningBalanceModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 text-sm font-bold bg-sky-600 hover:bg-sky-500 text-white rounded-xl shadow-sm transition cursor-pointer">
+            Save Balance
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CONFIRMATION DIALOG -->
+  <div id="dialogModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden">
+      <div class="p-5">
+        <h3 id="dialogTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+        <p id="dialogMessage" class="text-xs text-slate-600 mt-1.5 leading-relaxed">Are you sure you want to proceed?</p>
+        <div class="mt-5 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeDialogModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="button" id="dialogConfirmBtn" class="px-4 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white rounded-xl shadow-xs transition cursor-pointer">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 no-print">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Saved successfully</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT MASTER CATALOG & CONSTANTS
+    // =========================================================================
+    const STORAGE_KEY_ITEMS = 'stock_card_items_v2';
+    const STORAGE_KEY_TXS = 'stock_card_transactions_v2';
+
+    const MONTHS = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    const STORE_CATEGORIES = ['Welding Use', 'Store Use'];
+    const FLEET_CATEGORIES = [
+      'AIR FILTER',
+      'OIL FILTER',
+      'MINYAK',
+      'SPRAY',
+      'STICKER LORI',
+      'CAT',
+      'LAIN-LAIN'
+    ];
+
+    // STORE items remain string arrays; FLEET categories hold product objects { code, note, unit }
+    const DEFAULT_ITEMS = {
+      STORE: {
+        'Welding Use': [
+          '2.6MM ROD WELDING',
+          '3.2MM ROD WELDING',
+          '4.0MM ROD WELDING',
+          '5.0MM ROD WELDING',
+          '4" CUTTING DISC',
+          '14" CUTTING DISC',
+          '16" CUTTING DISC',
+          '4" GRINDING DISC',
+          'GLOVE WELDING',
+          'SLATE PENCIL'
+        ],
+        'Store Use': [
+          'SPRAY(BLACK)',
+          'SPRAY(WHITE)',
+          'SPRAY(RED)',
+          'SPRAY(YELLOW)',
+          'SPRAY(LIGHT BLUE)',
+          'THINNER',
+          'AWAS-WARNING TAPE',
+          'WALLPLUG',
+          'SPARK PLUG(PANJANG)',
+          'SPARK PLUG(PENDEK)',
+          'DIAMOND BLADE 14" ROAD CUTTER'
+        ]
+      },
+      FLEET: {
+        'AIR FILTER': [
+          { code: 'A-1369', note: 'Fleet Air Filter', unit: 'PCS' },
+          { code: 'A-1392', note: 'Fleet Air Filter', unit: 'PCS' },
+          { code: 'A-2604', note: 'Fleet Air Filter', unit: 'PCS' },
+          { code: 'A-2608', note: 'Hino 500 / Nissan UD', unit: 'PCS' },
+          { code: 'A-2760', note: 'Fleet Air Filter', unit: 'PCS' },
+          { code: 'A-2778', note: 'Fleet Air Filter', unit: 'PCS' },
+          { code: 'A-7490', note: 'Fleet Air Filter', unit: 'PCS' },
+          { code: 'P82 1938', note: 'Donaldson / Fleet Air Filter', unit: 'PCS' }
+        ],
+        'OIL FILTER': [
+          { code: 'O-1631', note: 'Fleet Oil Filter', unit: 'PCS' },
+          { code: 'O-1637', note: 'Fleet Oil Filter', unit: 'PCS' },
+          { code: '0-1640', note: 'Fleet Oil Filter', unit: 'PCS' },
+          { code: 'O-2179', note: 'Fleet Oil Filter', unit: 'PCS' },
+          { code: 'O-2185N', note: 'Fleet Oil Filter', unit: 'PCS' },
+          { code: 'O-2189', note: 'Fleet Oil Filter', unit: 'PCS' },
+          { code: 'O-3142', note: 'Fleet Oil Filter', unit: 'PCS' },
+          { code: 'O-7160', note: 'Fleet Oil Filter', unit: 'PCS' },
+          { code: 'O-7312', note: 'Fleet Oil Filter', unit: 'PCS' },
+          { code: 'O-7319', note: 'Fleet Oil Filter', unit: 'PCS' },
+          { code: 'O-8211', note: 'Fleet Oil Filter', unit: 'PCS' }
+        ],
+        'MINYAK': [
+          { code: '15W40', note: 'Fleet Engine Oil', unit: 'LITER' },
+          { code: '20W50', note: 'Fleet Engine Oil', unit: 'LITER' },
+          { code: 'GEAR OIL 90', note: 'Fleet Gear Oil', unit: 'LITER' },
+          { code: 'GEAR OIL 140', note: 'Fleet Heavy Duty Gear Oil', unit: 'LITER' },
+          { code: 'BRAKE OIL', note: 'Fleet Brake Fluid', unit: 'BOTTLE' },
+          { code: 'TF POWER STERENG', note: 'Power Steering / Transmission Fluid', unit: 'LITER' },
+          { code: 'POWERTRAIN OIL MESIN', note: 'Machinery Powertrain Oil', unit: 'LITER' },
+          { code: 'HYDRAULIC OIL', note: 'Fleet Hydraulic Oil', unit: 'LITER' },
+          { code: 'GREASE', note: 'Fleet Multi-Purpose Grease', unit: 'TIN' }
+        ],
+        'SPRAY': [
+          { code: 'BLACK', note: 'Fleet Spray Paint', unit: 'TIN' },
+          { code: 'WHITE', note: 'Fleet Spray Paint', unit: 'TIN' },
+          { code: 'SILVER', note: 'Fleet Spray Paint', unit: 'TIN' }
+        ],
+        'STICKER LORI': [
+          { code: 'REFLECTOR BESAR', note: 'Fleet Lorry Reflector Sticker', unit: 'PCS' },
+          { code: 'REFLECTOR KECIL', note: 'Fleet Lorry Reflector Sticker', unit: 'PCS' }
+        ],
+        'CAT': [
+          { code: 'ALUMINIUM', note: 'Fleet Paint', unit: 'TIN' },
+          { code: 'BLACK', note: 'Fleet Paint', unit: 'TIN' },
+          { code: 'MAROON', note: 'Fleet Paint', unit: 'TIN' },
+          { code: 'RED OXIDE', note: 'Fleet Primer / Paint', unit: 'TIN' },
+          { code: 'SUNRISE', note: 'Fleet Paint', unit: 'TIN' },
+          { code: 'SUNRISE YELLOW', note: 'Fleet Paint', unit: 'TIN' },
+          { code: '9105-PAPAN', note: 'Fleet Paint', unit: 'TIN' }
+        ],
+        'LAIN-LAIN': [
+          { code: 'WIPER 18"', note: 'Lorry Windshield Wiper 18"', unit: 'PCS' },
+          { code: 'WIPER 20"', note: 'Lorry Windshield Wiper 20"', unit: 'PCS' },
+          { code: 'COOLANT MERAH', note: 'Red Radiator Coolant', unit: 'BOTTLE' },
+          { code: 'COOLANT HIJAU', note: 'Green Radiator Coolant', unit: 'BOTTLE' },
+          { code: 'KEPALA BATERI(+)', note: 'Battery Terminal Positive (+)', unit: 'PCS' },
+          { code: 'KEPALA BATERI(-)', note: 'Battery Terminal Negative (-)', unit: 'PCS' },
+          { code: 'AIR BATERI', note: 'Distilled Battery Water', unit: 'BOTTLE' },
+          { code: 'THINNER', note: 'Fleet Paint Thinner', unit: 'TIN' },
+          { code: 'GAM GASKET', note: 'Gasket Maker / Sealant', unit: 'PCS' },
+          { code: 'WD-40', note: 'Multi-Use Anti-Rust Spray', unit: 'TIN' },
+          { code: 'ANTI SMOKE', note: 'Engine Oil Smoke Treatment', unit: 'BOTTLE' },
+          { code: 'DIESEL TREATMENT', note: 'Diesel Fuel Additive', unit: 'BOTTLE' },
+          { code: 'DIESEL CONDITIONER', note: 'Diesel System Conditioner', unit: 'BOTTLE' },
+          { code: 'GIGI BUCKET', note: 'Excavator / Backhoe Bucket Tooth', unit: 'PCS' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
+      transactions: [],
+      mainType: 'STORE',           // 'STORE' | 'FLEET'
+      selectedYear: new Date().getFullYear(),
+      selectedMonth: 'ALL',        // 'ALL' or 0..11
+      selectedItem: null,          // null or item/product code string
+      selectedSubCategory: 'ALL',  // 'ALL' or specific category name
+      ledgerDirectionFilter: 'ALL', // 'ALL' | 'IN' | 'OUT'
+      searchQuery: '',
+      fleetCodeSearch: ''
+    };
+
+    // =========================================================================
+    // 3. INITIALIZATION & STORAGE PERSISTENCE
+    // =========================================================================
+    function initApp() {
+      try {
+        const savedItems = localStorage.getItem(STORAGE_KEY_ITEMS);
+        if (savedItems) {
+          const parsed = JSON.parse(savedItems);
+          FLEET_CATEGORIES.forEach(cat => {
+            if (!parsed.FLEET) parsed.FLEET = {};
+            if (!Array.isArray(parsed.FLEET[cat])) parsed.FLEET[cat] = [];
+          });
+
+          // Ensure all default Fleet items exist in saved catalog
+          FLEET_CATEGORIES.forEach(cat => {
+            (DEFAULT_ITEMS.FLEET[cat] || []).forEach(req => {
+              if (!parsed.FLEET[cat].some(p => p.code === req.code)) {
+                parsed.FLEET[cat].push(req);
+              }
+            });
+          });
+
+          // Migrate '5.0 ROD WELDING' to '5.0MM ROD WELDING' in saved STORE catalog
+          if (parsed.STORE && Array.isArray(parsed.STORE['Welding Use'])) {
+            const oldIdx = parsed.STORE['Welding Use'].indexOf('5.0 ROD WELDING');
+            if (oldIdx !== -1) {
+              if (!parsed.STORE['Welding Use'].includes('5.0MM ROD WELDING')) {
+                parsed.STORE['Welding Use'][oldIdx] = '5.0MM ROD WELDING';
+              } else {
+                parsed.STORE['Welding Use'].splice(oldIdx, 1);
+              }
+            }
+          }
+
+          // Remove deprecated sample items across Fleet categories
+          const deprecatedFleetCodes = new Set([
+            'A-5541', 'C-1140', 'O-1012', 'LF-9009',
+            'HYDRAULIC OIL 68', 'HYFRAULIC OIL 68', 'ENGINE OIL 15W-40', 'GEAR OIL 80W-90',
+            'SPRAY CHASSIS BLACK', 'CHASSIS BLACK', 'SPRAY SILVER', 'ANTI-RUST WD40', 'ANT RUST',
+            'STICKER REFLECTOR (MERAH/KUNING)', 'STICKER REFLECTOR(MERAH/KUNING)',
+            'STICKER BDM / BTM', 'BDM', 'STICKER LOGO SYARIKAT', 'LOGO SYARIKAT',
+            'CAT GLOSS WHITE (5L)', 'GLOSS WHITE', 'CAT EPOXY PRIMER GREY', 'EPOXY',
+            'WIPER BLADE 20"', 'FAN BELT B-54', 'FAN BELT', 'BULB H4 24V', 'BULB'
+          ]);
+          FLEET_CATEGORIES.forEach(cat => {
+            parsed.FLEET[cat] = (parsed.FLEET[cat] || []).filter(p => !deprecatedFleetCodes.has(p.code));
+          });
+
+          state.items = parsed;
+          saveItemsToStorage();
+        } else {
+          saveItemsToStorage();
+        }
+
+        const savedTxs = localStorage.getItem(STORAGE_KEY_TXS);
+        if (savedTxs) {
+          state.transactions = JSON.parse(savedTxs);
+          // Migrate any existing '5.0 ROD WELDING' transactions to '5.0MM ROD WELDING'
+          let txMigrated = false;
+          state.transactions.forEach(tx => {
+            if (tx.mainType === 'STORE' && tx.itemName === '5.0 ROD WELDING') {
+              tx.itemName = '5.0MM ROD WELDING';
+              txMigrated = true;
+            }
+          });
+          if (txMigrated) saveTransactionsToStorage();
+        } else {
+          seedSampleData(state.selectedYear);
+        }
+      } catch (err) {
+        console.error('Storage initialization error:', err);
+      }
+
+      const yearSel = document.getElementById('yearSelector');
+      if (![...yearSel.options].some(o => Number(o.value) === state.selectedYear)) {
+        const opt = document.createElement('option');
+        opt.value = state.selectedYear;
+        opt.textContent = state.selectedYear;
+        opt.className = 'bg-slate-900';
+        yearSel.appendChild(opt);
+      }
+      yearSel.value = state.selectedYear;
+      yearSel.addEventListener('change', (e) => {
+        state.selectedYear = Number(e.target.value);
+        renderAll();
+      });
+
+      renderMonthTabs();
+      renderAll();
+    }
+
+    function saveItemsToStorage() {
+      localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(state.items));
+    }
+
+    function saveTransactionsToStorage() {
+      localStorage.setItem(STORAGE_KEY_TXS, JSON.stringify(state.transactions));
+    }
+
+    function getTotalFleetProductCount() {
+      return FLEET_CATEGORIES.reduce((sum, cat) => sum + (state.items.FLEET[cat]?.length || 0), 0);
+    }
+
+    function findFleetProductCategory(code) {
+      for (const cat of FLEET_CATEGORIES) {
+        if ((state.items.FLEET[cat] || []).some(p => p.code === code)) {
+          return cat;
+        }
+      }
+      return FLEET_CATEGORIES[0];
+    }
+
+    function seedSampleData(year) {
+      const y = String(year);
+      state.transactions = [
+        // STORE - Welding Use samples
+        { id: 'tx-101', mainType: 'STORE', subCategory: 'Welding Use', itemName: '2.6MM ROD WELDING', date: `${y}-01-08`, inQty: 50, outQty: 0, particular: 'SUPPLIER HARDWARE JAYA (DO#1042)', remarks: 'OPENING STOCK REPLENISHMENT' },
+        { id: 'tx-102', mainType: 'STORE', subCategory: 'Welding Use', itemName: '2.6MM ROD WELDING', date: `${y}-01-19`, inQty: 0, outQty: 12, particular: 'WORKSHOP FABRICATION BAY 1', remarks: 'GATE & FRAME WELDING' },
+        { id: 'tx-103', mainType: 'STORE', subCategory: 'Welding Use', itemName: '3.2MM ROD WELDING', date: `${y}-02-05`, inQty: 40, outQty: 0, particular: 'SUPPLIER HARDWARE JAYA (DO#1109)', remarks: 'MONTHLY RESTOCK' },
+        { id: 'tx-104', mainType: 'STORE', subCategory: 'Welding Use', itemName: '3.2MM ROD WELDING', date: `${y}-02-22`, inQty: 0, outQty: 15, particular: 'SITE B STRUCTURAL BEAM', remarks: 'ISSUED TO WELDER KAMAL' },
+        { id: 'tx-105', mainType: 'STORE', subCategory: 'Welding Use', itemName: '4" CUTTING DISC', date: `${y}-03-10`, inQty: 100, outQty: 0, particular: 'CENTRAL HARDWARE SUPPLY', remarks: '2 BOXES RECEIVED' },
+        { id: 'tx-106', mainType: 'STORE', subCategory: 'Welding Use', itemName: '4" CUTTING DISC', date: `${y}-03-25`, inQty: 0, outQty: 35, particular: 'PIPE CUTTING TEAM', remarks: 'PROJECT KLANG' },
+        { id: 'tx-107', mainType: 'STORE', subCategory: 'Welding Use', itemName: 'GLOVE WELDING', date: `${y}-04-12`, inQty: 24, outQty: 0, particular: 'SAFETY GEAR ENTERPRISE', remarks: '2 DOZEN LEATHER GLOVES' },
+        { id: 'tx-108', mainType: 'STORE', subCategory: 'Welding Use', itemName: 'GLOVE WELDING', date: `${y}-05-14`, inQty: 0, outQty: 8, particular: 'WELDING CREW PPE', remarks: 'REPLACEMENT PAIRS' },
+
+        // STORE - Store Use samples
+        { id: 'tx-201', mainType: 'STORE', subCategory: 'Store Use', itemName: 'SPRAY(BLACK)', date: `${y}-01-15`, inQty: 36, outQty: 0, particular: 'NIPPON PAINT DEALER', remarks: '3 CARTONS RECEIVED' },
+        { id: 'tx-202', mainType: 'STORE', subCategory: 'Store Use', itemName: 'SPRAY(BLACK)', date: `${y}-02-18`, inQty: 0, outQty: 10, particular: 'TOUCH-UP STEEL POLES', remarks: 'SITE MAINTENANCE' },
+        { id: 'tx-203', mainType: 'STORE', subCategory: 'Store Use', itemName: 'AWAS-WARNING TAPE', date: `${y}-03-04`, inQty: 30, outQty: 0, particular: 'SAFETY GEAR ENTERPRISE', remarks: 'RED/WHITE ROLLS' },
+        { id: 'tx-204', mainType: 'STORE', subCategory: 'Store Use', itemName: 'AWAS-WARNING TAPE', date: `${y}-04-20`, inQty: 0, outQty: 12, particular: 'ROADWORKS JALAN MERU', remarks: 'SAFETY PERIMETER' },
+        { id: 'tx-205', mainType: 'STORE', subCategory: 'Store Use', itemName: 'DIAMOND BLADE 14" ROAD CUTTER', date: `${y}-06-11`, inQty: 6, outQty: 0, particular: 'MACHINERY PARTS SDN BHD', remarks: 'HEAVY DUTY ASPHALT BLADE' },
+        { id: 'tx-206', mainType: 'STORE', subCategory: 'Store Use', itemName: 'DIAMOND BLADE 14" ROAD CUTTER', date: `${y}-07-09`, inQty: 0, outQty: 2, particular: 'ROAD CUTTER MACHINE #02', remarks: 'TRENCH CUTTING WORK' },
+
+        // FLEET samples across the 7 categories
+        { id: 'tx-301', mainType: 'FLEET', subCategory: 'AIR FILTER', itemName: 'A-2608', date: `${y}-01-10`, inQty: 12, outQty: 0, particular: 'AUTO PARTS KLANG (INV#8801)', remarks: 'HINO 500 STOCK REPLENISHMENT' },
+        { id: 'tx-302', mainType: 'FLEET', subCategory: 'AIR FILTER', itemName: 'A-2608', date: `${y}-02-16`, inQty: 0, outQty: 2, particular: 'LORRY BQA 4512 & BQC 9910', remarks: 'PERIODIC AIR INTAKE SERVICE' },
+        { id: 'tx-303', mainType: 'FLEET', subCategory: 'AIR FILTER', itemName: 'A-1369', date: `${y}-03-09`, inQty: 8, outQty: 0, particular: 'AUTO PARTS KLANG (INV#8940)', remarks: 'FLEET SPARE FILTERS' },
+        { id: 'tx-304', mainType: 'FLEET', subCategory: 'OIL FILTER', itemName: 'O-1631', date: `${y}-01-12`, inQty: 15, outQty: 0, particular: 'AUTO PARTS KLANG (INV#8821)', remarks: 'OIL FILTER BATCH' },
+        { id: 'tx-305', mainType: 'FLEET', subCategory: 'OIL FILTER', itemName: 'O-1631', date: `${y}-02-14`, inQty: 0, outQty: 3, particular: 'LORRY BQA 4512', remarks: '10,000KM ENGINE SERVICE' },
+        { id: 'tx-306', mainType: 'FLEET', subCategory: 'MINYAK', itemName: '15W40', date: `${y}-04-03`, inQty: 200, outQty: 0, particular: 'PETRONAS BULK SUPPLY (LITERS)', remarks: '1 DRUM RECEIVED' },
+        { id: 'tx-307', mainType: 'FLEET', subCategory: 'MINYAK', itemName: '15W40', date: `${y}-05-21`, inQty: 0, outQty: 36, particular: 'LORRY BQA 4512 & WXY 7890', remarks: 'FULL OIL CHANGE' },
+        { id: 'tx-308', mainType: 'FLEET', subCategory: 'SPRAY', itemName: 'BLACK', date: `${y}-06-12`, inQty: 24, outQty: 0, particular: 'HARDWARE & PAINT SUPPLY', remarks: '2 BOXES CHASSIS SPRAY' },
+        { id: 'tx-309', mainType: 'FLEET', subCategory: 'STICKER LORI', itemName: 'REFLECTOR BESAR', date: `${y}-07-15`, inQty: 20, outQty: 0, particular: 'SIGNCRAFT PRINTING', remarks: 'PUSPAKOM INSPECTION STOCK' },
+        { id: 'tx-310', mainType: 'FLEET', subCategory: 'STICKER LORI', itemName: 'REFLECTOR BESAR', date: `${y}-08-05`, inQty: 0, outQty: 4, particular: 'LORRY JKL 3301', remarks: 'REAR BUMPER REPLACEMENT' },
+        { id: 'tx-311', mainType: 'FLEET', subCategory: 'CAT', itemName: 'ALUMINIUM', date: `${y}-09-10`, inQty: 6, outQty: 0, particular: 'NIPPON PAINT INDUSTRIAL', remarks: 'CABIN REPAINTING STOCK' },
+        { id: 'tx-312', mainType: 'FLEET', subCategory: 'LAIN-LAIN', itemName: 'WIPER 20"', date: `${y}-10-04`, inQty: 10, outQty: 0, particular: 'AUTO ACCESSORIES SHOP', remarks: 'RAINY SEASON PREP' }
+      ];
+      saveTransactionsToStorage();
+    }
+
+    // =========================================================================
+    // 4. CORE CALCULATIONS & FILTERING
+    // =========================================================================
+    function getMonthIndexFromDate(dateStr) {
+      const parts = dateStr.split('-');
+      return parseInt(parts[1], 10) - 1;
+    }
+
+    function getYearFromDate(dateStr) {
+      return parseInt(dateStr.split('-')[0], 10);
+    }
+
+    function getSortedTransactions() {
+      return [...state.transactions].sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return a.id.localeCompare(b.id);
+      });
+    }
+
+    function getItemStats(mainType, itemName, subCategory = null) {
+      const allSorted = getSortedTransactions().filter(t => {
+        if (t.mainType !== mainType || t.itemName !== itemName) return false;
+        if (subCategory && t.subCategory !== subCategory) return false;
+        return true;
+      });
+
+      let priorBalance = 0;
+      let yearOpeningEntry = 0;
+      let yearIn = 0;
+      let yearOut = 0;
+      let periodIn = 0;
+      let periodOut = 0;
+      let upToSelectedMonthBalance = 0;
+      let beforeSelectedMonthBalance = 0;
+
+      allSorted.forEach(t => {
+        const y = getYearFromDate(t.date);
+        const m = getMonthIndexFromDate(t.date);
+        const inVal = Number(t.inQty) || 0;
+        const outVal = Number(t.outQty) || 0;
+        const isOpeningEntry = t.particular === 'Opening Stock Balance' || t.particular === 'OPENING STOCK BALANCE';
+
+        if (y < state.selectedYear) {
+          priorBalance += (inVal - outVal);
+        } else if (y === state.selectedYear) {
+          if (isOpeningEntry) {
+            yearOpeningEntry += inVal;
+          } else {
+            yearIn += inVal;
+            yearOut += outVal;
+          }
+
+          if (state.selectedMonth === 'ALL') {
+            if (!isOpeningEntry) {
+              periodIn += inVal;
+              periodOut += outVal;
+            }
+          } else {
+            const targetM = Number(state.selectedMonth);
+            if (m < targetM) {
+              beforeSelectedMonthBalance += (inVal - outVal);
+            }
+            if (m === targetM && !isOpeningEntry) {
+              periodIn += inVal;
+              periodOut += outVal;
+            }
+            if (m <= targetM) {
+              upToSelectedMonthBalance += (inVal - outVal);
+            }
+          }
+        }
+      });
+
+      const openingBalance = state.selectedMonth === 'ALL'
+        ? (priorBalance + yearOpeningEntry)
+        : (priorBalance + beforeSelectedMonthBalance);
+
+      const closingBalance = state.selectedMonth === 'ALL'
+        ? (priorBalance + yearOpeningEntry + yearIn - yearOut)
+        : (priorBalance + upToSelectedMonthBalance);
+
+      return {
+        priorBalance,
+        yearOpeningEntry,
+        openingBalance,
+        periodIn,
+        periodOut,
+        closingBalance
+      };
+    }
+
+    // =========================================================================
+    // 5. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderMonthTabs() {
+      const buildButtonsHTML = () => {
+        let html = `
+          <button onclick="selectMonth('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+            state.selectedMonth === 'ALL'
+              ? 'bg-slate-900 text-white shadow-xs'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }">
+            All Year (12M)
+          </button>
+        `;
+
+        MONTHS_SHORT.forEach((mShort, idx) => {
+          const isActive = state.selectedMonth !== 'ALL' && Number(state.selectedMonth) === idx;
+          html += `
+            <button onclick="selectMonth(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+              isActive
+                ? 'bg-amber-500 text-slate-950 font-bold shadow-xs'
+                : 'bg-slate-50 text-slate-600 hover:bg-slate-200 border border-slate-200/70'
+            }">
+              ${mShort}
+            </button>
+          `;
+        });
+        return html;
+      };
+
+      const buttonsHTML = buildButtonsHTML();
+      const topContainer = document.getElementById('monthTabsContainer');
+      const ledgerContainer = document.getElementById('ledgerMonthTabsContainer');
+      if (topContainer) topContainer.innerHTML = buttonsHTML;
+      if (ledgerContainer) ledgerContainer.innerHTML = buttonsHTML;
+    }
+
+    function renderAll() {
+      document.getElementById('labelSelectedYear').textContent = state.selectedYear;
+
+      const storeTotalCount = state.items.STORE['Welding Use'].length + state.items.STORE['Store Use'].length;
+      const fleetTotalCount = getTotalFleetProductCount();
+      document.getElementById('badgeCountStore').textContent = storeTotalCount;
+      document.getElementById('badgeCountFleet').textContent = `${FLEET_CATEGORIES.length} Cat / ${fleetTotalCount}`;
+
+      const filterText = state.selectedMonth === 'ALL'
+        ? `Full Year ${state.selectedYear} (Jan – Dec)`
+        : `${MONTHS[Number(state.selectedMonth)]} ${state.selectedYear}`;
+      document.getElementById('activeFilterLabel').textContent = `Showing: ${filterText}`;
+
+      const tabStore = document.getElementById('tab-STORE');
+      const tabFleet = document.getElementById('tab-FLEET');
+      const storeSec = document.getElementById('storeCatalogSection');
+      const fleetSec = document.getElementById('fleetCatalogSection');
+      const storeTopFilterGroup = document.getElementById('storeTopFilterGroup');
+      const fleetTopSearchGroup = document.getElementById('fleetTopSearchGroup');
+      const storeSubFilter = document.getElementById('storeSubFilter');
+      const storeLedgerItemFilter = document.getElementById('storeLedgerItemFilter');
+      const fleetSubFilter = document.getElementById('fleetSubFilter');
+      const fleetLedgerCodeFilter = document.getElementById('fleetLedgerCodeFilter');
+      const headerAddBtnText = document.getElementById('headerAddItemBtnText');
+      const ledgerColHeader = document.getElementById('ledgerColItemHeader');
+
+      if (state.mainType === 'STORE') {
+        tabStore.className = 'flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition cursor-pointer bg-slate-900 text-white shadow-sm';
+        tabFleet.className = 'flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
+        storeSec.classList.remove('hidden');
+        fleetSec.classList.add('hidden');
+        storeTopFilterGroup.classList.remove('hidden');
+        fleetTopSearchGroup.classList.add('hidden');
+        storeSubFilter.classList.remove('hidden');
+        storeLedgerItemFilter.classList.remove('hidden');
+        fleetSubFilter.classList.add('hidden');
+        fleetLedgerCodeFilter.classList.add('hidden');
+        headerAddBtnText.textContent = '+ New Store Item';
+        ledgerColHeader.textContent = 'Item Description';
+
+        renderStoreFilterControls();
+      } else {
+        tabFleet.className = 'flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition cursor-pointer bg-slate-900 text-white shadow-sm';
+        tabStore.className = 'flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
+        fleetSec.classList.remove('hidden');
+        storeSec.classList.add('hidden');
+        storeTopFilterGroup.classList.add('hidden');
+        fleetTopSearchGroup.classList.remove('hidden');
+        fleetSubFilter.classList.remove('hidden');
+        fleetLedgerCodeFilter.classList.remove('hidden');
+        storeSubFilter.classList.add('hidden');
+        storeLedgerItemFilter.classList.add('hidden');
+        headerAddBtnText.textContent = '+ Add Fleet Product';
+        ledgerColHeader.textContent = 'Product Code / Name';
+
+        renderFleetFilterControls();
+      }
+
+      // Selected Item / Product Banner
+      const banner = document.getElementById('selectedItemBanner');
+      const bannerEditBtn = document.getElementById('bannerEditProductBtn');
+      if (state.selectedItem) {
+        banner.classList.remove('hidden');
+        document.getElementById('bannerItemName').textContent = state.selectedItem;
+        let catLabel = '';
+        if (state.mainType === 'STORE') {
+          catLabel = state.items.STORE['Welding Use'].includes(state.selectedItem)
+            ? 'STORE • WELDING USE'
+            : 'STORE • STORE USE';
+          bannerEditBtn.classList.add('hidden');
+        } else {
+          const fCat = state.selectedSubCategory !== 'ALL'
+            ? state.selectedSubCategory
+            : findFleetProductCategory(state.selectedItem);
+          const prodObj = (state.items.FLEET[fCat] || []).find(p => p.code === state.selectedItem);
+          const unitTag = prodObj && prodObj.unit ? ` [${prodObj.unit}]` : '';
+          catLabel = `FLEET • ${fCat}${prodObj && prodObj.note ? ' (' + prodObj.note + ')' : ''}${unitTag}`;
+          bannerEditBtn.classList.remove('hidden');
+        }
+        document.getElementById('bannerItemCategory').textContent = catLabel;
+      } else {
+        banner.classList.add('hidden');
+        bannerEditBtn.classList.add('hidden');
+      }
+
+      renderCatalogAndKPIs();
+      renderTransactionLedger();
+
+      document.getElementById('printSubtitle').textContent = `${state.mainType} STOCK CARD • ${filterText}${state.selectedSubCategory !== 'ALL' ? ' • CATEGORY: ' + state.selectedSubCategory : ''}${state.selectedItem ? ' • PRODUCT: ' + state.selectedItem : ''}`;
+      document.getElementById('printDate').textContent = `Printed on: ${new Date().toLocaleDateString()}`;
+    }
+
+    function renderStoreFilterControls() {
+      const topCatSel = document.getElementById('storeTopCategoryFilter');
+      const ledgerCatSel = document.getElementById('storeSubFilter');
+      topCatSel.value = state.selectedSubCategory;
+      ledgerCatSel.value = state.selectedSubCategory;
+
+      const topItemSel = document.getElementById('storeTopItemFilter');
+      const ledgerItemSel = document.getElementById('storeLedgerItemFilter');
+
+      const catsToInclude = state.selectedSubCategory === 'ALL'
+        ? STORE_CATEGORIES
+        : [state.selectedSubCategory];
+
+      let optionsHTML = '<option value="ALL">All Store Items</option>';
+      catsToInclude.forEach(cat => {
+        const list = state.items.STORE[cat] || [];
+        list.forEach(item => {
+          const val = `${cat}::${item}`;
+          const label = state.selectedSubCategory === 'ALL'
+            ? `[${cat}] — ${item}`
+            : item;
+          optionsHTML += `<option value="${escapeHTML(val)}">${escapeHTML(label)}</option>`;
+        });
+      });
+
+      topItemSel.innerHTML = optionsHTML;
+      ledgerItemSel.innerHTML = optionsHTML;
+
+      if (state.selectedItem) {
+        const activeCat = state.selectedSubCategory !== 'ALL'
+          ? state.selectedSubCategory
+          : (state.items.STORE['Welding Use'].includes(state.selectedItem) ? 'Welding Use' : 'Store Use');
+        const compositeVal = `${activeCat}::${state.selectedItem}`;
+        if ([...topItemSel.options].some(o => o.value === compositeVal)) {
+          topItemSel.value = compositeVal;
+          ledgerItemSel.value = compositeVal;
+        }
+      } else {
+        topItemSel.value = 'ALL';
+        ledgerItemSel.value = 'ALL';
+      }
+
+      const hasActiveFilter = state.selectedSubCategory !== 'ALL' || Boolean(state.selectedItem);
+      const clearBtn = document.getElementById('storeClearFilterBtn');
+      if (hasActiveFilter) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function renderFleetFilterControls() {
+      const pillsContainer = document.getElementById('fleetCategoryPills');
+      const totalProds = getTotalFleetProductCount();
+      let pillsHTML = `
+        <button onclick="onFleetCategoryFilterChange('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+          state.selectedSubCategory === 'ALL'
+            ? 'bg-slate-900 text-white shadow-2xs'
+            : 'bg-white text-slate-600 hover:bg-slate-200 border border-slate-200'
+        }">
+          All 7 Categories (${totalProds})
+        </button>
+      `;
+
+      FLEET_CATEGORIES.forEach((cat, idx) => {
+        const count = (state.items.FLEET[cat] || []).length;
+        const isActive = state.selectedSubCategory === cat;
+        pillsHTML += `
+          <button onclick="onFleetCategoryFilterChange('${escapeQuotes(cat)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+            isActive
+              ? 'bg-sky-600 text-white font-bold shadow-2xs'
+              : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
+          }">
+            ${idx + 1}. ${cat} <span class="opacity-75">(${count})</span>
+          </button>
+        `;
+      });
+      pillsContainer.innerHTML = pillsHTML;
+
+      document.getElementById('fleetTopCategoryFilter').value = state.selectedSubCategory;
+      document.getElementById('fleetCategoryQuickFilter').value = state.selectedSubCategory;
+      document.getElementById('fleetSubFilter').value = state.selectedSubCategory;
+
+      const codeSelectTopBar = document.getElementById('fleetTopItemFilter');
+      const codeSelectTop = document.getElementById('fleetCodeQuickFilter');
+      const codeSelectLedger = document.getElementById('fleetLedgerCodeFilter');
+      const categoriesToInclude = state.selectedSubCategory === 'ALL'
+        ? FLEET_CATEGORIES
+        : [state.selectedSubCategory];
+
+      let optionsHTML = '<option value="ALL">All Product Codes / Items</option>';
+      categoriesToInclude.forEach(cat => {
+        const prods = state.items.FLEET[cat] || [];
+        prods.forEach(p => {
+          const val = `${cat}::${p.code}`;
+          const label = state.selectedSubCategory === 'ALL'
+            ? `[${cat}] — ${p.code}${p.note ? ' (' + p.note + ')' : ''}`
+            : `${p.code}${p.note ? ' — ' + p.note : ''}`;
+          optionsHTML += `<option value="${escapeHTML(val)}">${escapeHTML(label)}</option>`;
+        });
+      });
+
+      codeSelectTopBar.innerHTML = optionsHTML;
+      codeSelectTop.innerHTML = optionsHTML;
+      codeSelectLedger.innerHTML = optionsHTML;
+
+      const editSelectedCodeBtn = document.getElementById('fleetEditSelectedCodeBtn');
+      if (state.selectedItem) {
+        const activeCat = state.selectedSubCategory !== 'ALL'
+          ? state.selectedSubCategory
+          : findFleetProductCategory(state.selectedItem);
+        const compositeVal = `${activeCat}::${state.selectedItem}`;
+        if ([...codeSelectTop.options].some(o => o.value === compositeVal)) {
+          codeSelectTopBar.value = compositeVal;
+          codeSelectTop.value = compositeVal;
+          codeSelectLedger.value = compositeVal;
+        }
+        editSelectedCodeBtn.classList.remove('hidden');
+      } else {
+        codeSelectTopBar.value = 'ALL';
+        codeSelectTop.value = 'ALL';
+        codeSelectLedger.value = 'ALL';
+        editSelectedCodeBtn.classList.add('hidden');
+      }
+
+      const searchBox = document.getElementById('fleetCodeSearchInput');
+      if (searchBox.value !== state.fleetCodeSearch) {
+        searchBox.value = state.fleetCodeSearch;
+      }
+
+      const hasActiveFilter = state.selectedSubCategory !== 'ALL' || Boolean(state.selectedItem) || state.fleetCodeSearch.trim() !== '';
+      const clearBtn = document.getElementById('fleetClearFilterBtn');
+      const topClearBtn = document.getElementById('fleetTopClearFilterBtn');
+      if (hasActiveFilter) {
+        clearBtn.classList.remove('hidden');
+        topClearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+        topClearBtn.classList.add('hidden');
+      }
+    }
+
+    function renderCatalogAndKPIs() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const fleetCodeQ = state.fleetCodeSearch.trim().toLowerCase();
+      let totalTrackedItems = 0;
+      let totalIn = 0;
+      let totalOut = 0;
+      let lowStockCount = 0;
+
+      if (state.mainType === 'STORE') {
+        const storeColumnsGrid = document.getElementById('storeColumnsGrid');
+        const weldingCard = document.getElementById('weldingColumnCard');
+        const storeUseCard = document.getElementById('storeUseColumnCard');
+
+        const showWelding = state.selectedSubCategory === 'ALL' || state.selectedSubCategory === 'Welding Use';
+        const showStoreUse = state.selectedSubCategory === 'ALL' || state.selectedSubCategory === 'Store Use';
+
+        weldingCard.classList.toggle('hidden', !showWelding);
+        storeUseCard.classList.toggle('hidden', !showStoreUse);
+        storeColumnsGrid.className = (showWelding && showStoreUse)
+          ? 'grid grid-cols-1 lg:grid-cols-2 gap-5'
+          : 'grid grid-cols-1 gap-5';
+
+        const weldingAll = state.items.STORE['Welding Use'];
+        const weldingList = state.selectedItem
+          ? weldingAll.filter(item => item === state.selectedItem)
+          : weldingAll;
+        document.getElementById('weldingCountBadge').textContent = `${weldingList.length} Item${weldingList.length === 1 ? '' : 's'}`;
+        const weldingTbody = document.getElementById('weldingItemsTableBody');
+        if (showWelding) {
+          weldingTbody.innerHTML = weldingList.length === 0
+            ? `<tr><td colspan="6" class="py-6 px-4 text-center text-xs text-slate-400">No items match the selected filter. <button onclick="clearStoreFilters()" class="text-sky-600 font-bold hover:underline ml-1 cursor-pointer">Show All</button></td></tr>`
+            : weldingList.map(item => {
+                const stats = getItemStats('STORE', item, 'Welding Use');
+                totalTrackedItems++;
+                totalIn += stats.periodIn;
+                totalOut += stats.periodOut;
+                if (stats.closingBalance <= 5) lowStockCount++;
+
+                const isSelected = state.selectedItem === item;
+                return buildCatalogRowHTML('STORE', 'Welding Use', item, stats, isSelected, '');
+              }).join('');
+        } else {
+          weldingTbody.innerHTML = '';
+        }
+
+        const storeUseAll = state.items.STORE['Store Use'];
+        const storeUseList = state.selectedItem
+          ? storeUseAll.filter(item => item === state.selectedItem)
+          : storeUseAll;
+        document.getElementById('storeUseCountBadge').textContent = `${storeUseList.length} Item${storeUseList.length === 1 ? '' : 's'}`;
+        const storeUseTbody = document.getElementById('storeUseItemsTableBody');
+        if (showStoreUse) {
+          storeUseTbody.innerHTML = storeUseList.length === 0
+            ? `<tr><td colspan="6" class="py-6 px-4 text-center text-xs text-slate-400">No items match the selected filter. <button onclick="clearStoreFilters()" class="text-sky-600 font-bold hover:underline ml-1 cursor-pointer">Show All</button></td></tr>`
+            : storeUseList.map(item => {
+                const stats = getItemStats('STORE', item, 'Store Use');
+                totalTrackedItems++;
+                totalIn += stats.periodIn;
+                totalOut += stats.periodOut;
+                if (stats.closingBalance <= 5) lowStockCount++;
+
+                const isSelected = state.selectedItem === item;
+                return buildCatalogRowHTML('STORE', 'Store Use', item, stats, isSelected, '');
+              }).join('');
+        } else {
+          storeUseTbody.innerHTML = '';
+        }
+
+        document.getElementById('kpiSectionSub').textContent = state.selectedSubCategory === 'ALL'
+          ? 'Welding & Store Use'
+          : `Category: ${state.selectedSubCategory}`;
+      } else {
+        const grid = document.getElementById('fleetCategoriesGrid');
+        const visibleCategories = state.selectedSubCategory === 'ALL'
+          ? FLEET_CATEGORIES
+          : FLEET_CATEGORIES.filter(c => c === state.selectedSubCategory);
+
+        if (visibleCategories.length === 1 || state.selectedItem) {
+          grid.className = 'grid grid-cols-1 gap-4';
+        } else {
+          grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+        }
+
+        grid.innerHTML = visibleCategories.map((catName) => {
+          const catIndex = FLEET_CATEGORIES.indexOf(catName) + 1;
+          const allProductsInCat = state.items.FLEET[catName] || [];
+          const products = allProductsInCat.filter(prod => {
+            if (state.selectedItem && prod.code !== state.selectedItem) return false;
+            if (fleetCodeQ && !prod.code.toLowerCase().includes(fleetCodeQ) && !(prod.note || '').toLowerCase().includes(fleetCodeQ)) return false;
+            return true;
+          });
+
+          const rowsHTML = products.length === 0
+            ? `<tr>
+                <td colspan="6" class="py-6 px-4 text-center text-xs text-slate-400">
+                  ${allProductsInCat.length === 0
+                    ? `No product codes registered under <strong>${escapeHTML(catName)}</strong> yet. <button onclick="openNewItemModal('FLEET', '${escapeAttr(catName)}')" class="text-sky-600 font-bold hover:underline ml-1 cursor-pointer">+ Add First Product</button>`
+                    : `No product codes in <strong>${escapeHTML(catName)}</strong> match the current code filter. <button onclick="clearFleetFilters()" class="text-sky-600 font-bold hover:underline ml-1 cursor-pointer">Show All</button>`
+                  }
+                </td>
+              </tr>`
+            : products.map(prod => {
+                const stats = getItemStats('FLEET', prod.code, catName);
+                totalTrackedItems++;
+                totalIn += stats.periodIn;
+                totalOut += stats.periodOut;
+                if (stats.closingBalance <= 5) lowStockCount++;
+
+                const isSelected = state.selectedItem === prod.code && (state.selectedSubCategory === 'ALL' || state.selectedSubCategory === catName);
+                const matchesGlobalSearch = !q || prod.code.toLowerCase().includes(q) || (prod.note || '').toLowerCase().includes(q) || catName.toLowerCase().includes(q);
+                const dimRow = !matchesGlobalSearch ? 'opacity-40' : '';
+
+                const balBadgeClass = stats.closingBalance <= 0
+                  ? 'bg-rose-100 text-rose-800'
+                  : stats.closingBalance <= 5
+                    ? 'bg-amber-100 text-amber-800'
+                    : 'bg-slate-100 text-slate-900';
+
+                return `
+                  <tr onclick="selectFleetProductCard('${escapeAttr(catName)}', '${escapeAttr(prod.code)}')" class="cursor-pointer transition hover:bg-slate-50 ${isSelected ? 'bg-amber-50/90 ring-1 ring-inset ring-amber-400' : ''} ${dimRow}">
+                    <td class="py-2.5 px-3">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-extrabold text-slate-900 text-xs">${escapeHTML(prod.code)}</span>
+                        ${prod.unit ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">${escapeHTML(prod.unit)}</span>` : ''}
+                        ${isSelected ? '<span class="text-[10px] bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded font-extrabold">VIEWING</span>' : ''}
+                      </div>
+                      ${prod.note ? `<p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(prod.note)}</p>` : ''}
+                    </td>
+                    <td class="py-2.5 px-2 text-right font-bold text-sky-700 text-xs">
+                      ${stats.openingBalance}
+                    </td>
+                    <td class="py-2.5 px-2 text-right font-semibold text-emerald-600 text-xs">${stats.periodIn > 0 ? '+' + stats.periodIn : '0'}</td>
+                    <td class="py-2.5 px-2 text-right font-semibold text-rose-600 text-xs">${stats.periodOut > 0 ? '-' + stats.periodOut : '0'}</td>
+                    <td class="py-2.5 px-2.5 text-right" onclick="event.stopPropagation()">
+                      <button onclick="openEditBalanceModal('FLEET', '${escapeAttr(catName)}', '${escapeAttr(prod.code)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-extrabold text-xs transition cursor-pointer hover:ring-2 hover:ring-slate-400 ${balBadgeClass}" title="Click to Edit Balance">
+                        <span>${stats.closingBalance}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5 opacity-70 no-print" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                      </button>
+                    </td>
+                    <td class="py-2.5 px-2.5 text-center no-print" onclick="event.stopPropagation()">
+                      <div class="inline-flex items-center gap-1">
+                        <button onclick="quickRecord('FLEET', '${escapeAttr(catName)}', '${escapeAttr(prod.code)}', 'IN')" class="px-1.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-[11px] font-bold transition cursor-pointer" title="Stock IN">+IN</button>
+                        <button onclick="quickRecord('FLEET', '${escapeAttr(catName)}', '${escapeAttr(prod.code)}', 'OUT')" class="px-1.5 py-1 rounded-md bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-bold transition cursor-pointer" title="Stock OUT">-OUT</button>
+                        <button onclick="confirmDeleteFleetProduct('${escapeAttr(catName)}', '${escapeAttr(prod.code)}')" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition cursor-pointer" title="Remove Product Code">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('');
+
+          return `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col print-shadow-none">
+              <div class="bg-slate-800 text-white px-4 py-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center justify-center h-5 w-5 rounded-md bg-sky-500 text-slate-950 text-xs font-extrabold">${catIndex}</span>
+                  <h3 class="text-xs sm:text-sm font-bold tracking-wide uppercase">${escapeHTML(catName)}</h3>
+                  <span class="text-[11px] font-semibold bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full">${products.length}</span>
+                </div>
+                <button onclick="openNewItemModal('FLEET', '${escapeAttr(catName)}')" class="no-print inline-flex items-center gap-1 bg-sky-500/20 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-sky-400/40 text-[11px] font-bold px-2.5 py-1 rounded-lg transition cursor-pointer">
+                  <span>+ Add Product</span>
+                </button>
+              </div>
+              <div class="overflow-x-auto flex-1">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-2 px-3">Product Code / Model</th>
+                      <th class="py-2 px-2 text-right text-sky-700" title="Opening Balance">Open</th>
+                      <th class="py-2 px-2 text-right text-emerald-700">IN</th>
+                      <th class="py-2 px-2 text-right text-rose-700">OUT</th>
+                      <th class="py-2 px-2.5 text-right">Bal</th>
+                      <th class="py-2 px-2.5 text-center no-print">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-sm">
+                    ${rowsHTML}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('kpiSectionSub').textContent = state.selectedSubCategory === 'ALL'
+          ? 'Across 7 Fleet Categories'
+          : `Category: ${state.selectedSubCategory}`;
+      }
+
+      document.getElementById('kpiTotalItems').textContent = totalTrackedItems;
+      document.getElementById('kpiTotalIn').textContent = totalIn;
+      document.getElementById('kpiTotalOut').textContent = totalOut;
+      document.getElementById('kpiLowStock').textContent = lowStockCount;
+    }
+
+    function buildCatalogRowHTML(mainType, subCategory, item, stats, isSelected, dimRow) {
+      const balBadgeClass = stats.closingBalance <= 0
+        ? 'bg-rose-100 text-rose-800'
+        : stats.closingBalance <= 5
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-slate-100 text-slate-900';
+
+      return `
+        <tr onclick="selectItemCard('${escapeAttr(item)}')" class="cursor-pointer transition hover:bg-slate-50 ${isSelected ? 'bg-amber-50/90 ring-1 ring-inset ring-amber-400' : ''} ${dimRow}">
+          <td class="py-2.5 px-3 font-semibold text-slate-800 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span>${escapeHTML(item)}</span>
+              ${isSelected ? '<span class="text-[10px] bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded font-extrabold">VIEWING</span>' : ''}
+            </div>
+          </td>
+          <td class="py-2.5 px-2 text-right font-bold text-sky-700 text-xs">
+            ${stats.openingBalance}
+          </td>
+          <td class="py-2.5 px-2 text-right font-semibold text-emerald-600 text-xs">${stats.periodIn > 0 ? '+' + stats.periodIn : '0'}</td>
+          <td class="py-2.5 px-2 text-right font-semibold text-rose-600 text-xs">${stats.periodOut > 0 ? '-' + stats.periodOut : '0'}</td>
+          <td class="py-2.5 px-3 text-right" onclick="event.stopPropagation()">
+            <button onclick="openEditBalanceModal('${mainType}', '${escapeAttr(subCategory)}', '${escapeAttr(item)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-extrabold text-xs transition cursor-pointer hover:ring-2 hover:ring-slate-400 ${balBadgeClass}" title="Click to Edit Balance">
+              <span>${stats.closingBalance}</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5 opacity-70 no-print" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </button>
+          </td>
+          <td class="py-2.5 px-3 text-center no-print" onclick="event.stopPropagation()">
+            <div class="inline-flex items-center gap-1">
+              <button onclick="quickRecord('${mainType}', '${escapeAttr(subCategory)}', '${escapeAttr(item)}', 'IN')" class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-[11px] font-bold transition cursor-pointer" title="Stock IN">+IN</button>
+              <button onclick="quickRecord('${mainType}', '${escapeAttr(subCategory)}', '${escapeAttr(item)}', 'OUT')" class="px-1.5 py-0.5 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-bold transition cursor-pointer" title="Stock OUT">-OUT</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    function renderTransactionLedger() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const fleetCodeQ = state.fleetCodeSearch.trim().toLowerCase();
+
+      const periodLabel = state.selectedMonth === 'ALL'
+        ? `Full Year ${state.selectedYear}`
+        : `${MONTHS[Number(state.selectedMonth)]} ${state.selectedYear}`;
+      const catSuffix = state.selectedSubCategory !== 'ALL'
+        ? ` • ${state.selectedSubCategory}`
+        : '';
+      const itemSuffix = state.selectedItem ? ` • ${state.selectedItem}` : '';
+      const dirSuffix = state.ledgerDirectionFilter === 'IN'
+        ? ' • + IN ONLY'
+        : state.ledgerDirectionFilter === 'OUT'
+          ? ' • - OUT ONLY'
+          : '';
+      document.getElementById('ledgerTitleScope').textContent = `${state.mainType}${catSuffix}${itemSuffix}${dirSuffix} (${periodLabel})`;
+
+      ['ALL', 'IN', 'OUT'].forEach(dir => {
+        const btn = document.getElementById(`btnDirFilter-${dir}`);
+        if (!btn) return;
+        const isActive = state.ledgerDirectionFilter === dir;
+        if (dir === 'ALL') {
+          btn.className = isActive
+            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-2xs transition cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white/70 transition cursor-pointer';
+        } else if (dir === 'IN') {
+          btn.className = isActive
+            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-2xs transition cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition cursor-pointer';
+        } else {
+          btn.className = isActive
+            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-2xs transition cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-xs font-bold text-rose-700 hover:bg-rose-50 transition cursor-pointer';
+        }
+      });
+
+      const allSorted = getSortedTransactions();
+      const itemRunningMap = {};
+      const enrichedTxs = allSorted.map(tx => {
+        const key = `${tx.mainType}::${tx.subCategory}::${tx.itemName}`;
+        if (itemRunningMap[key] === undefined) {
+          itemRunningMap[key] = 0;
+        }
+        const openingBalBeforeTx = Number(itemRunningMap[key]) || 0;
+        const nextRunningBalance = openingBalBeforeTx + (Number(tx.inQty) || 0) - (Number(tx.outQty) || 0);
+        itemRunningMap[key] = nextRunningBalance;
+        return Object.assign({}, tx, {
+          openingBalanceBeforeTx: openingBalBeforeTx,
+          runningBalance: nextRunningBalance
+        });
+      });
+
+      const filtered = enrichedTxs.filter(tx => {
+        if (tx.mainType !== state.mainType) return false;
+        if (getYearFromDate(tx.date) !== state.selectedYear) return false;
+        if (state.selectedMonth !== 'ALL' && getMonthIndexFromDate(tx.date) !== Number(state.selectedMonth)) return false;
+        if (state.ledgerDirectionFilter === 'IN' && !(Number(tx.inQty) > 0)) return false;
+        if (state.ledgerDirectionFilter === 'OUT' && !(Number(tx.outQty) > 0)) return false;
+        if (state.selectedItem && tx.itemName !== state.selectedItem) return false;
+        if (state.mainType === 'STORE' && state.selectedSubCategory !== 'ALL' && tx.subCategory !== state.selectedSubCategory) return false;
+        if (state.mainType === 'FLEET' && state.selectedSubCategory !== 'ALL' && tx.subCategory !== state.selectedSubCategory) return false;
+        if (state.mainType === 'FLEET' && fleetCodeQ && !tx.itemName.toLowerCase().includes(fleetCodeQ)) return false;
+
+        if (state.mainType === 'FLEET' && q) {
+          const hay = `${tx.itemName} ${tx.subCategory} ${tx.particular} ${tx.remarks} ${tx.date}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('transactionLedgerBody');
+      const emptyState = document.getElementById('emptyLedgerState');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered.map(tx => {
+        const mName = MONTHS[getMonthIndexFromDate(tx.date)];
+        const catBadge = tx.mainType === 'FLEET'
+          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200">${escapeHTML(tx.subCategory)}</span>`
+          : tx.subCategory === 'Welding Use'
+            ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Welding Use</span>'
+            : '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Store Use</span>';
+
+        const clickAction = tx.mainType === 'FLEET'
+          ? `selectFleetProductCard('${escapeAttr(tx.subCategory)}', '${escapeAttr(tx.itemName)}')`
+          : `selectItemCard('${escapeAttr(tx.itemName)}')`;
+
+        const isOpeningRow = tx.particular === 'Opening Stock Balance' || tx.particular === 'OPENING STOCK BALANCE';
+
+        return `
+          <tr class="hover:bg-slate-50 transition ${isOpeningRow ? 'bg-sky-50/40' : ''}">
+            <td class="py-3 px-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${tx.date}</td>
+            <td class="py-3 px-3 text-xs font-semibold text-slate-500 whitespace-nowrap">${mName}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${catBadge}</td>
+            <td class="py-3 px-3.5 font-extrabold text-slate-900 text-xs">
+              <button onclick="${clickAction}" class="hover:underline text-left cursor-pointer">
+                ${escapeHTML(tx.itemName)}
+              </button>
+            </td>
+            <td class="py-3 px-3.5 text-xs text-slate-800 font-medium">${escapeHTML(tx.particular)}</td>
+            <td class="py-3 px-3 text-right font-bold text-sky-700 text-xs whitespace-nowrap">${tx.openingBalanceBeforeTx}</td>
+            <td class="py-3 px-3 text-right font-bold text-emerald-600 text-xs whitespace-nowrap">${Number(tx.inQty) > 0 ? '+' + tx.inQty : '-'}</td>
+            <td class="py-3 px-3 text-right font-bold text-rose-600 text-xs whitespace-nowrap">${Number(tx.outQty) > 0 ? '-' + tx.outQty : '-'}</td>
+            <td class="py-3 px-3.5 text-right font-extrabold text-slate-900 text-xs whitespace-nowrap">${tx.runningBalance}</td>
+            <td class="py-3 px-3.5 text-xs text-slate-500">${escapeHTML(tx.remarks || '-')}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap no-print">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="editTransaction('${tx.id}')" class="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-200 rounded-lg transition cursor-pointer" title="Edit Record">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+                <button onclick="confirmDeleteTransaction('${tx.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Delete Record">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. INTERACTION & NAVIGATION HANDLERS
+    // =========================================================================
+    function switchMainType(type) {
+      state.mainType = type;
+      state.selectedItem = null;
+      state.selectedSubCategory = 'ALL';
+      state.ledgerDirectionFilter = 'ALL';
+      state.fleetCodeSearch = '';
+      renderAll();
+    }
+
+    function setLedgerDirectionFilter(dir) {
+      state.ledgerDirectionFilter = dir;
+      renderTransactionLedger();
+    }
+
+    function selectMonth(monthVal) {
+      state.selectedMonth = monthVal;
+      renderMonthTabs();
+      renderAll();
+    }
+
+    function selectItemCard(itemName) {
+      if (state.selectedItem === itemName) {
+        state.selectedItem = null;
+      } else {
+        state.selectedItem = itemName;
+      }
+      renderAll();
+    }
+
+    function onStoreCategoryFilterChange(val) {
+      state.selectedSubCategory = val;
+      if (val !== 'ALL' && state.selectedItem) {
+        const belongs = (state.items.STORE[val] || []).includes(state.selectedItem);
+        if (!belongs) state.selectedItem = null;
+      }
+      renderAll();
+    }
+
+    function onStoreItemFilterChange(compositeVal) {
+      if (!compositeVal || compositeVal === 'ALL') {
+        state.selectedItem = null;
+      } else {
+        const sepIdx = compositeVal.indexOf('::');
+        if (sepIdx !== -1) {
+          const cat = compositeVal.slice(0, sepIdx);
+          const item = compositeVal.slice(sepIdx + 2);
+          state.selectedSubCategory = cat;
+          state.selectedItem = item;
+        }
+      }
+      renderAll();
+    }
+
+    function clearStoreFilters() {
+      state.selectedSubCategory = 'ALL';
+      state.selectedItem = null;
+      renderAll();
+    }
+
+    function selectFleetProductCard(catName, prodCode) {
+      if (state.selectedItem === prodCode && state.selectedSubCategory === catName) {
+        state.selectedItem = null;
+      } else {
+        state.selectedSubCategory = catName;
+        state.selectedItem = prodCode;
+      }
+      renderAll();
+    }
+
+    function onFleetCategoryFilterChange(val) {
+      state.selectedSubCategory = val;
+      if (val !== 'ALL' && state.selectedItem) {
+        const belongs = (state.items.FLEET[val] || []).some(p => p.code === state.selectedItem);
+        if (!belongs) state.selectedItem = null;
+      }
+      renderAll();
+    }
+
+    function onFleetCodeFilterChange(compositeVal) {
+      if (!compositeVal || compositeVal === 'ALL') {
+        state.selectedItem = null;
+      } else {
+        const sepIdx = compositeVal.indexOf('::');
+        if (sepIdx !== -1) {
+          const cat = compositeVal.slice(0, sepIdx);
+          const code = compositeVal.slice(sepIdx + 2);
+          state.selectedSubCategory = cat;
+          state.selectedItem = code;
+        }
+      }
+      renderAll();
+    }
+
+    function onFleetCodeSearchInput(val) {
+      state.fleetCodeSearch = val;
+      if (state.selectedItem && val.trim() !== '' && !state.selectedItem.toLowerCase().includes(val.trim().toLowerCase())) {
+        state.selectedItem = null;
+      }
+      renderAll();
+    }
+
+    function clearFleetFilters() {
+      state.selectedSubCategory = 'ALL';
+      state.selectedItem = null;
+      state.fleetCodeSearch = '';
+      const searchBox = document.getElementById('fleetCodeSearchInput');
+      if (searchBox) searchBox.value = '';
+      renderAll();
+    }
+
+    function onFleetLedgerFilterChange(val) {
+      onFleetCategoryFilterChange(val);
+    }
+
+    function clearSelectedItem() {
+      state.selectedItem = null;
+      renderAll();
+    }
+
+    function resetFilters() {
+      state.selectedMonth = 'ALL';
+      state.selectedItem = null;
+      state.selectedSubCategory = 'ALL';
+      state.ledgerDirectionFilter = 'ALL';
+      state.searchQuery = '';
+      state.fleetCodeSearch = '';
+      const fleetSearchBox = document.getElementById('fleetCodeSearchInput');
+      if (fleetSearchBox) fleetSearchBox.value = '';
+      document.getElementById('storeSubFilter').value = 'ALL';
+      document.getElementById('fleetSubFilter').value = 'ALL';
+      renderMonthTabs();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 7. TRANSACTION MODAL LOGIC (ADD / EDIT / QUICK RECORD)
+    // =========================================================================
+    function openTransactionModal(preset = null) {
+      document.getElementById('editTxId').value = '';
+      document.getElementById('modalTxTitle').textContent = 'Record Stock IN / OUT';
+
+      const mainTypeSel = document.getElementById('txMainType');
+      mainTypeSel.value = preset?.mainType || state.mainType;
+      onModalMainTypeChange();
+
+      if (preset?.subCategory) {
+        document.getElementById('txSubCategory').value = preset.subCategory;
+        populateModalItemsDropdown();
+      } else if (mainTypeSel.value === 'FLEET' && state.selectedSubCategory !== 'ALL') {
+        document.getElementById('txSubCategory').value = state.selectedSubCategory;
+        populateModalItemsDropdown();
+      }
+
+      if (preset?.itemName) {
+        document.getElementById('txItemName').value = preset.itemName;
+      } else if (state.selectedItem) {
+        if (state.mainType === 'STORE') {
+          const sub = state.items.STORE['Welding Use'].includes(state.selectedItem) ? 'Welding Use' : 'Store Use';
+          document.getElementById('txSubCategory').value = sub;
+          populateModalItemsDropdown();
+        } else {
+          const fCat = state.selectedSubCategory !== 'ALL'
+            ? state.selectedSubCategory
+            : findFleetProductCategory(state.selectedItem);
+          document.getElementById('txSubCategory').value = fCat;
+          populateModalItemsDropdown();
+        }
+        document.getElementById('txItemName').value = state.selectedItem;
+      }
+
+      const today = new Date();
+      const mm = state.selectedMonth !== 'ALL'
+        ? String(Number(state.selectedMonth) + 1).padStart(2, '0')
+        : String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('txDate').value = `${state.selectedYear}-${mm}-${dd}`;
+
+      const dir = preset?.direction || 'IN';
+      document.querySelector(`input[name="txDirection"][value="${dir}"]`).checked = true;
+      toggleDirectionStyle();
+
+      document.getElementById('txQty').value = '';
+      document.getElementById('txParticular').value = '';
+      document.getElementById('txRemarks').value = '';
+
+      document.getElementById('transactionModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('txQty').focus(), 50);
+    }
+
+    function openTransactionModalForCurrentItem() {
+      if (!state.selectedItem) return openTransactionModal();
+      const sub = state.mainType === 'STORE'
+        ? (state.items.STORE['Welding Use'].includes(state.selectedItem) ? 'Welding Use' : 'Store Use')
+        : (state.selectedSubCategory !== 'ALL' ? state.selectedSubCategory : findFleetProductCategory(state.selectedItem));
+      openTransactionModal({
+        mainType: state.mainType,
+        subCategory: sub,
+        itemName: state.selectedItem
+      });
+    }
+
+    function quickRecord(mainType, subCategory, itemName, direction) {
+      openTransactionModal({ mainType, subCategory, itemName, direction });
+    }
+
+    function closeTransactionModal() {
+      document.getElementById('transactionModal').classList.add('hidden');
+    }
+
+    function quickAddFromTxModal() {
+      const mType = document.getElementById('txMainType').value;
+      const subCat = document.getElementById('txSubCategory').value;
+      closeTransactionModal();
+      openNewItemModal(mType, subCat);
+    }
+
+    function onModalMainTypeChange() {
+      const mType = document.getElementById('txMainType').value;
+      const subSel = document.getElementById('txSubCategory');
+      const subLabel = document.getElementById('txSubCategoryLabel');
+      const itemLabel = document.getElementById('txItemNameLabel');
+
+      if (mType === 'STORE') {
+        subLabel.textContent = '2. Store Column *';
+        itemLabel.textContent = '3. Store Item Description *';
+        subSel.innerHTML = STORE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      } else {
+        subLabel.textContent = '2. Fleet Category (7 Types) *';
+        itemLabel.textContent = '3. Product Code / Name *';
+        subSel.innerHTML = FLEET_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+      populateModalItemsDropdown();
+    }
+
+    function populateModalItemsDropdown() {
+      const mType = document.getElementById('txMainType').value;
+      const subCat = document.getElementById('txSubCategory').value;
+      const itemSel = document.getElementById('txItemName');
+
+      if (mType === 'STORE') {
+        const list = state.items.STORE[subCat] || [];
+        itemSel.innerHTML = list.map(item => `<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`).join('');
+      } else {
+        const prodList = state.items.FLEET[subCat] || [];
+        if (prodList.length === 0) {
+          itemSel.innerHTML = `<option value="">-- No products in ${escapeHTML(subCat)} (Click + New Product) --</option>`;
+        } else {
+          itemSel.innerHTML = prodList.map(p => {
+            const label = p.note ? `${p.code} — ${p.note}` : p.code;
+            return `<option value="${escapeHTML(p.code)}">${escapeHTML(label)}</option>`;
+          }).join('');
+        }
+      }
+    }
+
+    function toggleDirectionStyle() {
+      const dir = document.querySelector('input[name="txDirection"]:checked').value;
+      const inLbl = document.getElementById('radioInLabel');
+      const outLbl = document.getElementById('radioOutLabel');
+
+      if (dir === 'IN') {
+        inLbl.className = 'text-center py-2 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-xs transition';
+        outLbl.className = 'text-center py-2 px-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-600 font-bold text-xs transition';
+      } else {
+        outLbl.className = 'text-center py-2 px-3 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-800 font-bold text-xs transition';
+        inLbl.className = 'text-center py-2 px-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-600 font-bold text-xs transition';
+      }
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editTxId').value;
+      const mainType = document.getElementById('txMainType').value;
+      const subCategory = document.getElementById('txSubCategory').value;
+      const itemName = document.getElementById('txItemName').value;
+      const date = document.getElementById('txDate').value;
+      const direction = document.querySelector('input[name="txDirection"]:checked').value;
+      const qty = parseFloat(document.getElementById('txQty').value);
+      const particular = document.getElementById('txParticular').value.trim().toUpperCase();
+      const remarks = document.getElementById('txRemarks').value.trim().toUpperCase();
+
+      if (!itemName || !date || isNaN(qty) || qty <= 0 || !particular) {
+        showToast('Please select a valid product/item and complete all fields');
+        return;
+      }
+
+      const record = {
+        id: editId || ('tx-' + Date.now()),
+        mainType,
+        subCategory,
+        itemName,
+        date,
+        inQty: direction === 'IN' ? qty : 0,
+        outQty: direction === 'OUT' ? qty : 0,
+        particular,
+        remarks
+      };
+
+      if (editId) {
+        const idx = state.transactions.findIndex(t => t.id === editId);
+        if (idx !== -1) state.transactions[idx] = record;
+        showToast('Stock card record updated');
+      } else {
+        state.transactions.push(record);
+        showToast(`Recorded ${direction} (${qty}) for ${itemName}`);
+      }
+
+      state.mainType = mainType;
+      state.selectedYear = getYearFromDate(date);
+      document.getElementById('yearSelector').value = state.selectedYear;
+
+      saveTransactionsToStorage();
+      closeTransactionModal();
+      renderMonthTabs();
+      renderAll();
+    }
+
+    function editTransaction(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+
+      document.getElementById('editTxId').value = tx.id;
+      document.getElementById('modalTxTitle').textContent = 'Edit Stock Card Record';
+      document.getElementById('txMainType').value = tx.mainType;
+      onModalMainTypeChange();
+
+      document.getElementById('txSubCategory').value = tx.subCategory;
+      populateModalItemsDropdown();
+      document.getElementById('txItemName').value = tx.itemName;
+      document.getElementById('txDate').value = tx.date;
+
+      const isOut = Number(tx.outQty) > 0;
+      const dir = isOut ? 'OUT' : 'IN';
+      document.querySelector(`input[name="txDirection"][value="${dir}"]`).checked = true;
+      toggleDirectionStyle();
+
+      document.getElementById('txQty').value = isOut ? tx.outQty : tx.inQty;
+      document.getElementById('txParticular').value = tx.particular;
+      document.getElementById('txRemarks').value = tx.remarks || '';
+
+      document.getElementById('transactionModal').classList.remove('hidden');
+    }
+
+    function confirmDeleteTransaction(id) {
+      openDialog(
+        'Delete Stock Record?',
+        'This transaction will be permanently removed and running balances will recalculate automatically.',
+        () => {
+          state.transactions = state.transactions.filter(t => t.id !== id);
+          saveTransactionsToStorage();
+          renderAll();
+          showToast('Transaction deleted');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 8. ADD / EDIT / DELETE CUSTOM ITEM OR FLEET PRODUCT CODE
+    // =========================================================================
+    let reopenDirectoryAfterEdit = false;
+
+    function openNewItemModal(presetMainType = null, presetCategory = null, fromDirectory = false) {
+      reopenDirectoryAfterEdit = fromDirectory;
+      document.getElementById('editItemOldCode').value = '';
+      document.getElementById('editItemOldCat').value = '';
+      document.getElementById('newItemModalTitle').textContent = 'Add Custom Item / Fleet Product';
+      document.getElementById('newItemModalSub').textContent = 'Insert new product code or item into Store or Fleet';
+      document.getElementById('newItemSubmitBtn').textContent = 'Save Product / Item';
+      document.getElementById('newItemOpeningGroup').classList.remove('hidden');
+      document.getElementById('newItemOpeningLabel').textContent = '5. Opening Stock Quantity (Optional)';
+      document.getElementById('newItemOpeningHint').textContent = 'Creates an initial Opening Stock IN entry if greater than 0.';
+
+      const mType = presetMainType || state.mainType;
+      document.getElementById('newItemMainType').value = mType;
+      document.getElementById('newItemMainType').disabled = false;
+      onNewItemMainTypeChange();
+
+      if (presetCategory && presetCategory !== 'ALL') {
+        document.getElementById('newItemSubCategory').value = presetCategory;
+      } else if (mType === 'FLEET' && state.selectedSubCategory !== 'ALL') {
+        document.getElementById('newItemSubCategory').value = state.selectedSubCategory;
+      }
+
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemUnit').value = 'PCS';
+      document.getElementById('newItemModelNote').value = '';
+      document.getElementById('newItemOpeningQty').value = '';
+      document.getElementById('newItemModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('newItemName').focus(), 50);
+    }
+
+    function editCurrentSelectedFleetProduct() {
+      if (state.mainType !== 'FLEET' || !state.selectedItem) return;
+      const cat = state.selectedSubCategory !== 'ALL'
+        ? state.selectedSubCategory
+        : findFleetProductCategory(state.selectedItem);
+      editFleetProduct(cat, state.selectedItem, false);
+    }
+
+    function editFleetProduct(catName, prodCode, fromDirectory = false) {
+      const prod = (state.items.FLEET[catName] || []).find(p => p.code === prodCode);
+      if (!prod) return;
+
+      reopenDirectoryAfterEdit = fromDirectory;
+      document.getElementById('editItemOldCode').value = prod.code;
+      document.getElementById('editItemOldCat').value = catName;
+      document.getElementById('newItemModalTitle').textContent = `Edit Fleet Product: ${prod.code}`;
+      document.getElementById('newItemModalSub').textContent = 'Update category, product code, unit, note, or opening balance';
+      document.getElementById('newItemSubmitBtn').textContent = 'Update Fleet Product';
+
+      const existingOpeningTx = state.transactions.find(
+        t => t.mainType === 'FLEET' && t.subCategory === catName && t.itemName === prodCode && (t.particular === 'Opening Stock Balance' || t.particular === 'OPENING STOCK BALANCE')
+      );
+      document.getElementById('newItemOpeningGroup').classList.remove('hidden');
+      document.getElementById('newItemOpeningLabel').textContent = '5. Opening Stock Balance (Optional Adjustment)';
+      document.getElementById('newItemOpeningHint').textContent = existingOpeningTx
+        ? 'Updates the existing Opening Stock Balance entry for this product.'
+        : 'Leave blank to keep current balance, or enter a number to add an Opening Stock entry.';
+      document.getElementById('newItemOpeningQty').value = existingOpeningTx ? existingOpeningTx.inQty : '';
+
+      document.getElementById('newItemMainType').value = 'FLEET';
+      document.getElementById('newItemMainType').disabled = true;
+      onNewItemMainTypeChange();
+      document.getElementById('newItemSubCategory').value = catName;
+      document.getElementById('newItemName').value = prod.code;
+      document.getElementById('newItemUnit').value = prod.unit || 'PCS';
+      document.getElementById('newItemModelNote').value = prod.note || '';
+
+      document.getElementById('newItemModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('newItemName').focus(), 50);
+    }
+
+    function confirmDeleteFleetProduct(catName, prodCode, fromDirectory = false) {
+      openDialog(
+        `Remove Product "${prodCode}"?`,
+        `This will remove "${prodCode}" from ${catName}. Existing ledger history will remain unless deleted separately.`,
+        () => {
+          state.items.FLEET[catName] = (state.items.FLEET[catName] || []).filter(p => p.code !== prodCode);
+          if (state.selectedItem === prodCode) state.selectedItem = null;
+          saveItemsToStorage();
+          renderAll();
+          if (fromDirectory) renderFleetDirectoryTable();
+          showToast(`Removed ${prodCode} from ${catName}`);
+        }
+      );
+    }
+
+    function closeNewItemModal() {
+      document.getElementById('newItemMainType').disabled = false;
+      document.getElementById('newItemModal').classList.add('hidden');
+      if (reopenDirectoryAfterEdit) {
+        reopenDirectoryAfterEdit = false;
+        openFleetDirectoryModal();
+      }
+    }
+
+    function onNewItemMainTypeChange() {
+      const mType = document.getElementById('newItemMainType').value;
+      const subSel = document.getElementById('newItemSubCategory');
+      const catLabel = document.getElementById('newItemCatLabel');
+      const nameLabel = document.getElementById('newItemNameLabel');
+      const nameInput = document.getElementById('newItemName');
+      const modelGroup = document.getElementById('newItemModelGroup');
+      const unitGroup = document.getElementById('newItemUnitGroup');
+
+      if (mType === 'STORE') {
+        catLabel.textContent = '2. Store Category Column *';
+        nameLabel.textContent = '3. Store Item Description *';
+        nameInput.placeholder = 'E.G. WIRE BRUSH / SAFETY GOGGLES';
+        modelGroup.classList.add('hidden');
+        unitGroup.classList.add('hidden');
+        subSel.innerHTML = STORE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      } else {
+        catLabel.textContent = '2. Fleet Category (7 Types) *';
+        nameLabel.textContent = '3. Product Code / Model Name *';
+        nameInput.placeholder = 'E.G. A-2608 / O-1012 / 15W-40';
+        modelGroup.classList.remove('hidden');
+        unitGroup.classList.remove('hidden');
+        subSel.innerHTML = FLEET_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+    }
+
+    function saveNewItem(e) {
+      e.preventDefault();
+      const oldCode = document.getElementById('editItemOldCode').value;
+      const oldCat = document.getElementById('editItemOldCat').value;
+      const mType = document.getElementById('newItemMainType').value;
+      const subCat = document.getElementById('newItemSubCategory').value;
+      const rawName = document.getElementById('newItemName').value.trim().toUpperCase();
+      const unit = (document.getElementById('newItemUnit').value || 'PCS').toUpperCase();
+      const note = document.getElementById('newItemModelNote').value.trim().toUpperCase();
+      const openingQtyRaw = document.getElementById('newItemOpeningQty').value.trim();
+      const openingQty = openingQtyRaw === '' ? NaN : parseFloat(openingQtyRaw);
+
+      if (!rawName) return;
+
+      if (mType === 'STORE') {
+        const targetArray = state.items.STORE[subCat];
+        if (targetArray.includes(rawName)) {
+          showToast('Item already exists in this Store column');
+          return;
+        }
+        targetArray.push(rawName);
+      } else {
+        if (oldCode) {
+          if (oldCode !== rawName || oldCat !== subCat) {
+            const duplicateExists = (state.items.FLEET[subCat] || []).some(p => p.code === rawName);
+            if (duplicateExists) {
+              showToast(`Product "${rawName}" already exists under ${subCat}`);
+              return;
+            }
+          }
+
+          if (oldCat !== subCat) {
+            state.items.FLEET[oldCat] = state.items.FLEET[oldCat].filter(p => p.code !== oldCode);
+            state.items.FLEET[subCat].push({ code: rawName, note, unit });
+          } else {
+            const idx = state.items.FLEET[subCat].findIndex(p => p.code === oldCode);
+            if (idx !== -1) state.items.FLEET[subCat][idx] = { code: rawName, note, unit };
+          }
+
+          state.transactions.forEach(t => {
+            if (t.mainType === 'FLEET' && t.subCategory === oldCat && t.itemName === oldCode) {
+              t.subCategory = subCat;
+              t.itemName = rawName;
+            }
+          });
+
+          if (!isNaN(openingQty) && openingQty >= 0) {
+            const openTx = state.transactions.find(
+              t => t.mainType === 'FLEET' && t.subCategory === subCat && t.itemName === rawName && (t.particular === 'Opening Stock Balance' || t.particular === 'OPENING STOCK BALANCE')
+            );
+            if (openTx) {
+              openTx.inQty = openingQty;
+              openTx.remarks = note ? `MODEL/SPEC: ${note}` : openTx.remarks;
+            } else if (openingQty > 0) {
+              state.transactions.push({
+                id: 'tx-open-' + Date.now(),
+                mainType: 'FLEET',
+                subCategory: subCat,
+                itemName: rawName,
+                date: `${state.selectedYear}-01-01`,
+                inQty: openingQty,
+                outQty: 0,
+                particular: 'OPENING STOCK BALANCE',
+                remarks: note ? `MODEL/SPEC: ${note}` : 'INITIAL STOCK CARD SETUP'
+              });
+            }
+          }
+
+          if (state.selectedItem === oldCode) {
+            state.selectedItem = rawName;
+            if (state.selectedSubCategory !== 'ALL') state.selectedSubCategory = subCat;
+          }
+          saveTransactionsToStorage();
+        } else {
+          const exists = (state.items.FLEET[subCat] || []).some(p => p.code === rawName);
+          if (exists) {
+            showToast(`Product "${rawName}" already exists under ${subCat}`);
+            return;
+          }
+          state.items.FLEET[subCat].push({ code: rawName, note, unit });
+        }
+      }
+
+      if (!oldCode && !isNaN(openingQty) && openingQty > 0) {
+        const janDate = `${state.selectedYear}-01-01`;
+        state.transactions.push({
+          id: 'tx-open-' + Date.now(),
+          mainType: mType,
+          subCategory: subCat,
+          itemName: rawName,
+          date: janDate,
+          inQty: openingQty,
+          outQty: 0,
+          particular: 'OPENING STOCK BALANCE',
+          remarks: note ? `MODEL/SPEC: ${note}` : 'INITIAL STOCK CARD SETUP'
+        });
+        saveTransactionsToStorage();
+      }
+
+      saveItemsToStorage();
+      const shouldReopenDir = reopenDirectoryAfterEdit;
+      reopenDirectoryAfterEdit = false;
+      closeNewItemModal();
+      state.mainType = mType;
+      if (mType === 'FLEET' && state.selectedSubCategory !== 'ALL') {
+        state.selectedSubCategory = subCat;
+      }
+      renderAll();
+      if (shouldReopenDir) {
+        openFleetDirectoryModal();
+      }
+      showToast(oldCode ? `Updated product "${rawName}"` : `Added "${rawName}" under ${subCat}`);
+    }
+
+    // =========================================================================
+    // 8B. FLEET PRODUCT DIRECTORY & ARRANGE PLACE MODAL
+    // =========================================================================
+    function openFleetDirectoryModal() {
+      const catFilter = document.getElementById('dirCategoryFilter');
+      catFilter.value = state.selectedSubCategory !== 'ALL' ? state.selectedSubCategory : 'ALL';
+      document.getElementById('dirSearchInput').value = '';
+      renderFleetDirectoryTable();
+      document.getElementById('fleetDirectoryModal').classList.remove('hidden');
+    }
+
+    function closeFleetDirectoryModal() {
+      document.getElementById('fleetDirectoryModal').classList.add('hidden');
+    }
+
+    function addNewFromDirectory() {
+      const chosenCat = document.getElementById('dirCategoryFilter').value;
+      closeFleetDirectoryModal();
+      openNewItemModal('FLEET', chosenCat === 'ALL' ? null : chosenCat, true);
+    }
+
+    function editFromDirectory(catName, prodCode) {
+      closeFleetDirectoryModal();
+      editFleetProduct(catName, prodCode, true);
+    }
+
+    function renderFleetDirectoryTable() {
+      const catFilter = document.getElementById('dirCategoryFilter').value;
+      const q = document.getElementById('dirSearchInput').value.trim().toLowerCase();
+      const tbody = document.getElementById('fleetDirectoryTableBody');
+
+      const cats = catFilter === 'ALL' ? FLEET_CATEGORIES : [catFilter];
+      let rows = [];
+
+      cats.forEach(cat => {
+        const prods = state.items.FLEET[cat] || [];
+        prods.forEach((p, idx) => {
+          if (q && !p.code.toLowerCase().includes(q) && !(p.note || '').toLowerCase().includes(q) && !cat.toLowerCase().includes(q)) {
+            return;
+          }
+          const stats = getItemStats('FLEET', p.code, cat);
+          rows.push({ cat, prod: p, stats, indexInCat: idx, totalInCat: prods.length });
+        });
+      });
+
+      document.getElementById('dirTotalBadge').textContent = `${rows.length} Product${rows.length === 1 ? '' : 's'}`;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-10 px-4 text-center text-xs text-slate-500">
+              No Fleet products found matching your filter. Click <strong>+ Add New Fleet Product</strong> above to register one.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(({ cat, prod, stats, indexInCat, totalInCat }) => {
+        const balClass = stats.closingBalance <= 0
+          ? 'bg-rose-100 text-rose-800'
+          : stats.closingBalance <= 5
+            ? 'bg-amber-100 text-amber-800'
+            : 'bg-slate-100 text-slate-900';
+
+        const isFirst = indexInCat === 0;
+        const isLast = indexInCat === totalInCat - 1;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80">
+                <span class="text-[10px] font-extrabold text-slate-500 px-1 min-w-[20px]">#${indexInCat + 1}</span>
+                <button onclick="moveFleetProductPlace('${escapeAttr(cat)}', '${escapeAttr(prod.code)}', -1)" ${isFirst ? 'disabled' : ''} class="p-1 rounded bg-white hover:bg-slate-200 text-slate-700 disabled:opacity-30 disabled:pointer-events-none border border-slate-200 transition cursor-pointer" title="Move Up">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+                  </svg>
+                </button>
+                <button onclick="moveFleetProductPlace('${escapeAttr(cat)}', '${escapeAttr(prod.code)}', 1)" ${isLast ? 'disabled' : ''} class="p-1 rounded bg-white hover:bg-slate-200 text-slate-700 disabled:opacity-30 disabled:pointer-events-none border border-slate-200 transition cursor-pointer" title="Move Down">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200">${escapeHTML(cat)}</span>
+            </td>
+            <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHTML(prod.code)}</td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHTML(prod.note || '-')}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">${escapeHTML(prod.unit || 'PCS')}</span>
+            </td>
+            <td class="py-2.5 px-3 text-right font-bold text-sky-700">
+              ${stats.openingBalance}
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <button onclick="editBalanceFromDirectory('${escapeAttr(cat)}', '${escapeAttr(prod.code)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-extrabold transition cursor-pointer hover:ring-2 hover:ring-slate-400 ${balClass}" title="Edit Balance">
+                <span>${stats.closingBalance}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+            </td>
+            <td class="py-2.5 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="editFromDirectory('${escapeAttr(cat)}', '${escapeAttr(prod.code)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold transition cursor-pointer">
+                  <span>Edit</span>
+                </button>
+                <button onclick="confirmDeleteFleetProduct('${escapeAttr(cat)}', '${escapeAttr(prod.code)}', true)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold transition cursor-pointer">
+                  <span>Delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function moveFleetProductPlace(catName, prodCode, direction) {
+      const list = state.items.FLEET[catName];
+      if (!Array.isArray(list)) return;
+      const idx = list.findIndex(p => p.code === prodCode);
+      if (idx === -1) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+
+      const temp = list[idx];
+      list[idx] = list[targetIdx];
+      list[targetIdx] = temp;
+
+      saveItemsToStorage();
+      renderFleetDirectoryTable();
+      renderAll();
+      showToast(`Moved ${prodCode} to position #${targetIdx + 1} in ${catName}`);
+    }
+
+    // =========================================================================
+    // 8C. EDIT BALANCE MODAL (STORE & FLEET)
+    // =========================================================================
+    let reopenDirectoryAfterOBEdit = false;
+
+    function editBalanceFromDirectory(catName, prodCode) {
+      closeFleetDirectoryModal();
+      openEditBalanceModal('FLEET', catName, prodCode, true);
+    }
+
+    function openEditBalanceModal(mainType, subCategory, itemName, fromDirectory = false) {
+      reopenDirectoryAfterOBEdit = fromDirectory;
+      document.getElementById('obMainType').value = mainType;
+      document.getElementById('obSubCategory').value = subCategory;
+      document.getElementById('obItemName').value = itemName;
+
+      document.getElementById('obItemCategoryTag').textContent = `${mainType} • ${subCategory}`;
+      document.getElementById('obItemTitle').textContent = itemName;
+      document.getElementById('obYearLabel').textContent = state.selectedYear;
+
+      const stats = getItemStats(mainType, itemName, subCategory);
+      document.getElementById('obCurrentBalHint').textContent = stats.closingBalance;
+      document.getElementById('obQtyInput').value = stats.closingBalance;
+      document.getElementById('obReasonInput').value = '';
+      updateBalanceDiffPreview();
+      document.getElementById('openingBalanceModal').classList.remove('hidden');
+      setTimeout(() => {
+        const inp = document.getElementById('obQtyInput');
+        inp.focus();
+        inp.select();
+      }, 50);
+    }
+
+    function updateBalanceDiffPreview() {
+      const currentBal = parseFloat(document.getElementById('obCurrentBalHint').textContent) || 0;
+      const targetBal = parseFloat(document.getElementById('obQtyInput').value);
+      const previewEl = document.getElementById('obDiffPreview');
+      if (!previewEl || isNaN(targetBal)) {
+        if (previewEl) previewEl.textContent = '';
+        return;
+      }
+      const diff = Number((targetBal - currentBal).toFixed(4));
+      if (diff === 0) {
+        previewEl.className = 'ml-1.5 font-semibold text-slate-500';
+        previewEl.textContent = '(No change)';
+      } else if (diff > 0) {
+        previewEl.className = 'ml-1.5 font-bold text-emerald-600';
+        previewEl.textContent = `(Auto-records +${diff} IN)`;
+      } else {
+        previewEl.className = 'ml-1.5 font-bold text-rose-600';
+        previewEl.textContent = `(Auto-records ${diff} OUT)`;
+      }
+    }
+
+    function closeOpeningBalanceModal() {
+      document.getElementById('openingBalanceModal').classList.add('hidden');
+      if (reopenDirectoryAfterOBEdit) {
+        reopenDirectoryAfterOBEdit = false;
+        openFleetDirectoryModal();
+      }
+    }
+
+    function saveEditedBalance(e) {
+      e.preventDefault();
+      const mainType = document.getElementById('obMainType').value;
+      const subCategory = document.getElementById('obSubCategory').value;
+      const itemName = document.getElementById('obItemName').value;
+      const targetBal = parseFloat(document.getElementById('obQtyInput').value);
+      const customReason = document.getElementById('obReasonInput').value.trim().toUpperCase();
+
+      if (isNaN(targetBal) || targetBal < 0) {
+        showToast('Please enter a valid non-negative balance');
+        return;
+      }
+
+      const stats = getItemStats(mainType, itemName, subCategory);
+      const diff = Number((targetBal - stats.closingBalance).toFixed(4));
+
+      if (diff !== 0) {
+        const today = new Date();
+        const mm = state.selectedMonth !== 'ALL'
+          ? String(Number(state.selectedMonth) + 1).padStart(2, '0')
+          : String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+
+        state.transactions.push({
+          id: 'tx-adj-' + Date.now(),
+          mainType,
+          subCategory,
+          itemName,
+          date: `${state.selectedYear}-${mm}-${dd}`,
+          inQty: diff > 0 ? diff : 0,
+          outQty: diff < 0 ? Math.abs(diff) : 0,
+          particular: customReason || 'STOCK BALANCE ADJUSTMENT (PHYSICAL COUNT)',
+          remarks: `ADJUSTED BALANCE FROM ${stats.closingBalance} TO ${targetBal}`
+        });
+        saveTransactionsToStorage();
+      }
+
+      const shouldReopen = reopenDirectoryAfterOBEdit;
+      reopenDirectoryAfterOBEdit = false;
+      closeOpeningBalanceModal();
+      renderAll();
+      if (shouldReopen) {
+        openFleetDirectoryModal();
+      }
+      showToast(`Balance for ${itemName} updated to ${targetBal}`);
+    }
+
+    // =========================================================================
+    // 9. EXPORT CSV, PRINT & DATA RESET UTILITIES
+    // =========================================================================
+    function exportToCSV() {
+      const allSorted = getSortedTransactions();
+      const itemRunningMap = {};
+      const enriched = allSorted.map(tx => {
+        const key = `${tx.mainType}::${tx.subCategory}::${tx.itemName}`;
+        if (itemRunningMap[key] === undefined) itemRunningMap[key] = 0;
+        const openingBal = itemRunningMap[key];
+        itemRunningMap[key] += (Number(tx.inQty) || 0) - (Number(tx.outQty) || 0);
+        return { ...tx, openingBal, runningBalance: itemRunningMap[key] };
+      });
+
+      const rows = enriched.filter(tx => {
+        if (tx.mainType !== state.mainType) return false;
+        if (getYearFromDate(tx.date) !== state.selectedYear) return false;
+        if (state.selectedMonth !== 'ALL' && getMonthIndexFromDate(tx.date) !== Number(state.selectedMonth)) return false;
+        if (state.selectedSubCategory !== 'ALL' && tx.subCategory !== state.selectedSubCategory) return false;
+        if (state.selectedItem && tx.itemName !== state.selectedItem) return false;
+        return true;
+      });
+
+      const headers = ['Date', 'Month', 'Type', 'Category', 'Item / Product Code', 'Particular', 'Opening Bal', 'IN', 'OUT', 'Running Balance', 'Remarks'];
+      const csvLines = [headers.join(',')];
+
+      rows.forEach(r => {
+        const mName = MONTHS[getMonthIndexFromDate(r.date)];
+        const line = [
+          r.date,
+          mName,
+          r.mainType,
+          `"${r.subCategory.replace(/"/g, '""')}"`,
+          `"${r.itemName.replace(/"/g, '""')}"`,
+          `"${r.particular.replace(/"/g, '""')}"`,
+          r.openingBal,
+          r.inQty || 0,
+          r.outQty || 0,
+          r.runningBalance,
+          `"${(r.remarks || '').replace(/"/g, '""')}"`
+        ];
+        csvLines.push(line.join(','));
+      });
+
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const suffix = state.selectedMonth === 'ALL' ? 'FullYear' : MONTHS_SHORT[Number(state.selectedMonth)];
+      a.download = `InHouse_StockCard_${state.mainType}_${state.selectedYear}_${suffix}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported Stock Card to CSV');
+    }
+
+    function printStockCard() {
+      window.print();
+    }
+
+    function backupJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        items: state.items,
+        transactions: state.transactions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `InHouse_StockCard_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded');
+    }
+
+    function restoreJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.items || !Array.isArray(parsed.transactions)) {
+            showToast('Invalid backup JSON file');
+            return;
+          }
+          state.items = parsed.items;
+          state.transactions = parsed.transactions;
+          saveItemsToStorage();
+          saveTransactionsToStorage();
+          state.selectedItem = null;
+          state.selectedSubCategory = 'ALL';
+          renderAll();
+          showToast('Stock card backup restored successfully');
+        } catch (err) {
+          showToast('Failed to read JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmLoadDemoData() {
+      openDialog(
+        'Load Sample Demo Data?',
+        `This will reset transactions and load realistic sample IN/OUT records for ${state.selectedYear} across Store (Welding & Store Use) and Fleet.`,
+        () => {
+          state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+          saveItemsToStorage();
+          seedSampleData(state.selectedYear);
+          state.selectedItem = null;
+          state.selectedMonth = 'ALL';
+          renderMonthTabs();
+          renderAll();
+          showToast('Sample demo records loaded');
+        }
+      );
+    }
+
+    function confirmClearAllData() {
+      openDialog(
+        'Clear All Stock Records?',
+        'All recorded IN/OUT transactions will be erased so you can start with a blank 0-balance ledger.',
+        () => {
+          state.transactions = [];
+          saveTransactionsToStorage();
+          renderAll();
+          showToast('All transaction records cleared');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 10. CUSTOM DIALOG, AUTO-UPPERCASE & TOAST HELPERS
+    // =========================================================================
+    let pendingConfirmCallback = null;
+
+    function openDialog(title, message, onConfirm) {
+      document.getElementById('dialogTitle').textContent = title;
+      document.getElementById('dialogMessage').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('dialogModal').classList.remove('hidden');
+    }
+
+    function closeDialogModal() {
+      document.getElementById('dialogModal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('dialogConfirmBtn').addEventListener('click', () => {
+      if (typeof pendingConfirmCallback === 'function') {
+        pendingConfirmCallback();
+      }
+      closeDialogModal();
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeQuotes(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function escapeAttr(str) {
+      return escapeHTML(escapeQuotes(str));
+    }
+
+    function forceUppercaseInput(inputEl) {
+      if (!inputEl) return;
+      const start = inputEl.selectionStart;
+      const end = inputEl.selectionEnd;
+      const upper = inputEl.value.toUpperCase();
+      if (inputEl.value !== upper) {
+        inputEl.value = upper;
+        if (typeof start === 'number' && typeof end === 'number') {
+          inputEl.setSelectionRange(start, end);
+        }
+      }
+    }
+
+    // Start Application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
