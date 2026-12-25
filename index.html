@@ -118,7 +118,24 @@ var key=btn.getAttribute('data-key');
 if(!confirm('Padam rekod ni?')){return;}
 fetch(BASE+'/'+key+'.json',{method:'DELETE'}).then(function(){alert('Rekod dipadam');muat();});
 }
-function muat(){
+function editRekod(btn){
+var key=btn.getAttribute('data-key');
+var d=null;
+for(var i=0;i<data.length;i++){
+if(data[i]._key==key){d=data[i];}
+}
+if(!d){return;}
+var qtyBaru=prompt('Qty baru:',d.qty);
+if(qtyBaru==null){return;}
+var staffBaru=prompt('Nama staff:',d.staff);
+if(staffBaru==null){return;}
+var tarikhBaru=prompt('Tarikh (dd/mm/yyyy):',d.tarikh);
+if(tarikhBaru==null){return;}
+var p=tarikhBaru.split('/');
+var tsBaru=new Date(p[2]+'-'+p[1]+'-'+p[0]).getTime()+(d.ts%86400000);
+var ubah={qty:Number(qtyBaru),staff:staffBaru,tarikh:tarikhBaru,ts:tsBaru};
+fetch(BASE+'/'+key+'.json',{method:'PATCH',body:JSON.stringify(ubah)}).then(function(){alert('Rekod dah edit');muat();});
+}function muat(){
 fetch(DB).then(function(r){return r.json();}).then(function(obj){
 data=[];if(obj){for(var k in obj){obj[k]._key=k;data.push(obj[k]);}}
 data.sort(function(a,b){return b.ts-a.ts;});tunjuk();
@@ -148,7 +165,7 @@ if(bln!=filter){continue;}
 var masuk='';var keluar='';
 if(d.jenis=='IN'){masuk=d.qty;}
 if(d.jenis=='OUT'){keluar=d.qty;}
-h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'<br>'+d.kategori+'<br>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td><button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
+h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'<br>'+d.kategori+'<br>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td>
 }
 document.getElementById('history').innerHTML=h;
 }
