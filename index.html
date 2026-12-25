@@ -65,11 +65,6 @@ body{background:#fff;color:#000;padding:0}
 <label>Filter Tahun</label>
 <select id="filterTahun" onchange="tunjuk()">
 <option value="">Semua Tahun</option>
-<option>2026</option>
-<option>2027</option>
-<option>2028</option>
-<option>2029</option>
-<option>2030</option>
 </select>
 <label>Filter Bulan</label>
 <select id="filterBulan" onchange="tunjuk()">
@@ -225,7 +220,7 @@ data=[];if(obj){for(var k in obj){obj[k]._key=k;data.push(obj[k]);}}
 data.sort(function(a,b){return b.ts-a.ts;});tunjuk();
 }).catch(function(){});
 }
-function tunjuk(){
+function tunjuk(){isiTahun();
 var stok={},s='',h='',i,d,key;
 for(i=data.length-1;i>=0;i--){
 d=data[i];key=d.store+' / '+d.kategori+' / '+d.barang;
@@ -281,6 +276,22 @@ if(d.jenis=='OUT'){keluar=d.qty;}
 h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'</td><td>'+d.kategori+'</td><td>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
 }
 document.getElementById('history').innerHTML=h;
+}
+function isiTahun(){
+ var sel=document.getElementById('filterTahun');
+ var semasa=sel.value;
+ var tahun={};
+ tahun[new Date().getFullYear()]=1;
+ for(var i=0;i<data.length;i++){
+  var t=(data[i].tarikh||'').split('/')[2];
+  if(t)tahun[t]=1;
+ }
+ var senarai=Object.keys(tahun).sort();
+ sel.innerHTML='<option value="">Semua Tahun</option>';
+ for(var i=0;i<senarai.length;i++){
+  sel.innerHTML+='<option>'+senarai[i]+'</option>';
+ }
+ sel.value=semasa;
 }
 function printStok(){
 tunjuk();
