@@ -85,7 +85,9 @@ function simpan(jenis){
 var qty=Number(document.getElementById('qty').value);
 var staff=document.getElementById('staff').value;
 var t=document.getElementById('tarikh').value;
-if(!t!qty!staff){alert('Isi tarikh, qty dan nama staff dulu');return;}
+if(!t){alert('Isi tarikh dulu');return;}
+if(!qty){alert('Isi qty dulu');return;}
+if(!staff){alert('Isi nama staff dulu');return;}
 var p=t.split('-');
 var rekod={store:document.getElementById('jenisStore').value,kategori:document.getElementById('kategori').value,barang:document.getElementById('barang').value,qty:qty,staff:staff,jenis:jenis,tarikh:p[2]+'/'+p[1]+'/'+p[0],ts:new Date(t).getTime()+(Date.now()%86400000)};
 fetch(DB,{method:'POST',body:JSON.stringify(rekod)}).then(function(){document.getElementById('qty').value='';alert(jenis+' berjaya');muat();}).catch(function(){alert('Gagal simpan, check internet');});
