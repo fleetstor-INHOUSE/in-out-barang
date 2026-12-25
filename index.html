@@ -144,9 +144,9 @@ if(nama==''){return;}
 if(DATA[j][k].indexOf(nama)>=0){alert('Item ni dah ada');return;}
 DATA[j][k].push(nama);
 fetch(DB.replace('inout.json','items.json'),{method:'POST',body:JSON.stringify({store:j,kategori:k,barang:nama})});
-tukarJenis();
-document.getElementById('kategori').value=k;
 tukarKategori();
+document.getElementById('kategori').value=k;
+tukarItem();
 document.getElementById('barang').value=nama;
 alert(nama+' dah tambah dalam '+k);
 }
