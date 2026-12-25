@@ -59,8 +59,8 @@ body{background:#fff;color:#000;padding:0}
 </div>
 <div class="card"><h3>Stok Semasa</h3><div id="stokList">Loading...</div>
 </div>
-<div class="card"><h3>History</h3>
-<table><tr><th>Tarikh</th><th>Item</th><th>Jenis</th><th>Qty</th><th>Staff</th><th></th></tr>
+<div class="card"><h3>Stock Card Lejar</h3>
+<table><tr><th>Tarikh</th><th>Item</th><th>IN</th><th>OUT</th><th>Balance</th><th>Staff</th><th></th></tr>
 <tbody id="history"></tbody></table></div>
 </div>
 <div id="printArea"></div>
@@ -110,11 +110,24 @@ data.sort(function(a,b){return b.ts-a.ts;});tunjuk();
 }
 function tunjuk(){
 var stok={},s='',h='',i,d,key;
-for(i=data.length-1;i>=0;i--){d=data[i];key=d.store+' / '+d.kategori+' / '+d.barang;stok[key]=(stok[key]||0)+(d.jenis=='IN'?d.qty:-d.qty);}
+for(i=data.length-1;i>=0;i--){
+d=data[i];key=d.store+' / '+d.kategori+' / '+d.barang;
+if(!stok[key]){stok[key]=0;}
+if(d.jenis=='IN'){stok[key]=stok[key]+d.qty;}
+if(d.jenis=='OUT'){stok[key]=stok[key]-d.qty;}
+d._bal=stok[key];
+}
 stokSemasa=stok;
 for(key in stok){s+='<div class=stok><span>'+key+'</span><b>'+stok[key]+'</b></div>';}
-document.getElementById('stokList').innerHTML=s||'Belum ada barang';
-for(i=0;i<data.length;i++){d=data[i];h+='<tr><td>'+d.tarikh+'</td><td>'+d.store+'<br>'+d.kategori+'<br>'+d.barang+'</td><td><b>'+d.jenis+'</b></td><td>'+d.qty+'</td><td>'+d.staff+'</td><td><button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';}
+if(s==''){s='Belum ada barang';}
+document.getElementById('stokList').innerHTML=s;
+for(i=0;i<data.length;i++){
+d=data[i];
+var masuk='';var keluar='';
+if(d.jenis=='IN'){masuk=d.qty;}
+if(d.jenis=='OUT'){keluar=d.qty;}
+h+='<tr><td>'+d.tarikh+'</td><td>'+d.store+'<br>'+d.kategori+'<br>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td><button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
+}
 document.getElementById('history').innerHTML=h;
 }
 function printStok(){
