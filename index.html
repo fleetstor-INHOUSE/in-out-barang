@@ -14,6 +14,8 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border-radius:8px;border:
 button{width:100%;padding:13px;border:none;border-radius:8px;font-weight:bold;font-size:16px;margin-top:8px}
 .in{background:#22c55e}.out{background:#ef4444;color:#fff}
 .print{background:#FFD700;color:#000}
+.topbar{position:sticky;top:0;background:#111;padding:8px 0;display:flex;gap:8px;z-index:99}
+.topbar button{margin-top:0;font-size:14px;padding:12px 4px}
 .padam{background:#ef4444;color:#fff;padding:6px 10px;font-size:12px;width:auto;margin:0}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{border-bottom:1px solid #444;padding:8px 4px;text-align:left}th{color:#FFD700}
@@ -33,6 +35,11 @@ body{background:#fff;color:#000;padding:0}
 <div class="noPrint">
 <h1>IN / OUT BARANG (IN-HOUSE)</h1>
 <p>STORE &amp; FLEET - Pilih item, isi qty</p>
+<div class="topbar">
+<button class="in" onclick="simpan('IN')">+ IN</button>
+<button class="out" onclick="simpan('OUT')">- OUT</button>
+<button class="print" onclick="printStok()">PRINT</button>
+</div>
 <div class="card">
 <label>Tarikh</label>
 <input id="tarikh" type="date">
