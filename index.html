@@ -38,6 +38,7 @@ body{background:#fff;color:#000;padding:0}
 <div class="topbar">
 <button class="in" onclick="simpan('IN')">+ IN</button>
 <button class="out" onclick="simpan('OUT')">- OUT</button>
+<button class="print" onclick="tambahItemBaru()">+ ITEM BARU</button>
 <button class="print" onclick="printStok()">PRINT</button>
 </div>
 <div class="card">
@@ -133,6 +134,22 @@ tukarItem();
 }
 function tukarItem(){var j=document.getElementById('jenisStore').value;var k=document.getElementById('kategori').value;isiDropdown('barang',DATA[j][k]);}
 var data=[],stokSemasa={};
+function tambahItemBaru(){
+var j=document.getElementById('jenisStore').value;
+var k=document.getElementById('kategori').value;
+var nama=prompt('Nama item baru untuk '+j+' / '+k+':');
+if(!nama){return;}
+nama=nama.trim().toUpperCase();
+if(nama==''){return;}
+if(DATA[j][k].indexOf(nama)>=0){alert('Item ni dah ada');return;}
+DATA[j][k].push(nama);
+fetch(DB.replace('inout.json','items.json'),{method:'POST',body:JSON.stringify({store:j,kategori:k,barang:nama})});
+tukarJenis();
+document.getElementById('kategori').value=k;
+tukarKategori();
+document.getElementById('barang').value=nama;
+alert(nama+' dah tambah dalam '+k);
+}
 function simpan(jenis){
 var qty=Number(document.getElementById('qty').value);
 var staff=document.getElementById('staff').value;
