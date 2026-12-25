@@ -109,7 +109,19 @@ FLEET:{
 }
 };
 function isiDropdown(id,list){var s=document.getElementById(id);s.innerHTML='';for(var i=0;i<list.length;i++){var o=document.createElement('option');o.value=list[i];o.text=list[i];s.appendChild(o);}}
-function tukarKategori(){var j=document.getElementById('jenisStore').value;isiDropdown('kategori',Object.keys(DATA[j]));tukarItem();}
+function tukarKategori(){
+var j=document.getElementById('jenisStore').value;
+var s=document.getElementById('kategori');
+s.innerHTML='';
+var keys=Object.keys(DATA[j]);
+for(var i=0;i<keys.length;i++){
+var o=document.createElement('option');
+o.value=keys[i];
+o.text=keys[i]+' ('+DATA[j][keys[i]].length+')';
+s.appendChild(o);
+}
+tukarItem();
+}
 function tukarItem(){var j=document.getElementById('jenisStore').value;var k=document.getElementById('kategori').value;isiDropdown('barang',DATA[j][k]);}
 var data=[],stokSemasa={};
 function simpan(jenis){
