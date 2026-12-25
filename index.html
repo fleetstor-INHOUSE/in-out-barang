@@ -165,7 +165,7 @@ if(bln!=filter){continue;}
 var masuk='';var keluar='';
 if(d.jenis=='IN'){masuk=d.qty;}
 if(d.jenis=='OUT'){keluar=d.qty;}
-h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'<br>'+d.kategori+'<br>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td>
+h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'<br>'+d.kategori+'<br>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
 }
 document.getElementById('history').innerHTML=h;
 }
