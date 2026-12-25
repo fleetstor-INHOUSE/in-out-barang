@@ -247,10 +247,9 @@ if(d.remark){remark=d.staff+' / '+d.remark;}
 h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'</td><td>'+d.kategori+'</td><td>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+remark+'</td></tr>';
 }
 h+='</table>';
-var w=window.open('','_blank');
-w.document.write(h);
-w.document.close();
-w.print();
+document.getElementById('printArea').innerHTML=h;
+window.print();
+}
 }
 document.getElementById('tarikh').value=new Date().toISOString().slice(0,10);
 tukarKategori();muat();setInterval(muat,5000);
