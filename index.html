@@ -9,81 +9,77 @@ body{font-family:Arial,sans-serif;background:#111;color:#fff;padding:15px;margin
 h1{text-align:center;color:#FFD700;margin:10px 0 5px}
 p{text-align:center;color:#aaa;font-size:13px}
 .card{background:#222;border-radius:12px;padding:15px;margin-top:15px}
-input,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none;box-sizing:border-box;font-size:16px}
+label{font-size:13px;color:#FFD700}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border-radius:8px;border:none;box-sizing:border-box;font-size:16px}
 button{width:100%;padding:13px;border:none;border-radius:8px;font-weight:bold;font-size:16px;margin-top:8px;cursor:pointer}
-.in{background:#22c55e;color:#000}
-.out{background:#ef4444;color:#fff}
+.in{background:#22c55e;color:#000}.out{background:#ef4444;color:#fff}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{border-bottom:1px solid #444;padding:8px 4px;text-align:left}
-th{color:#FFD700}
+th,td{border-bottom:1px solid #444;padding:8px 4px;text-align:left}th{color:#FFD700}
 .stok{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #333}
 </style>
 </head>
 <body>
 <h1>IN / OUT BARANG</h1>
-<p>STORE & FLEET - Isi barang masuk / keluar</p>
+<p>STORE & FLEET - Pilih item, isi qty</p>
 
 <div class="card">
-<select id="kategori">
-<option>STORE</option>
-<option>FLEET</option>
+<label>Jenis</label>
+<select id="jenisStore" onchange="tukarKategori()">
+<option>STORE</option><option>FLEET</option>
 </select>
-<input id="barang" placeholder="Nama Barang - cth: Minyak Hitam">
+<label>Kategori</label>
+<select id="kategori" onchange="tukarItem()"></select>
+<label>Item</label>
+<select id="barang"></select>
+<label>Qty</label>
 <input id="qty" type="number" placeholder="Qty - cth: 10">
+<label>Nama Staff</label>
 <input id="staff" placeholder="Nama Staff">
 <button class="in" onclick="simpan('IN')">+ BARANG MASUK (IN)</button>
 <button class="out" onclick="simpan('OUT')">- BARANG KELUAR (OUT)</button>
 </div>
 
-<div class="card">
-<h3>Stok Semasa</h3>
-<div id="stokList">Belum ada barang</div>
-</div>
+<div class="card"><h3>Stok Semasa</h3><div id="stokList">Belum ada barang</div></div>
 
 <div class="card">
 <h3>History</h3>
-<table>
-<tr><th>Tarikh</th><th>Barang</th><th>Jenis</th><th>Qty</th><th>Staff</th></tr>
-<tbody id="history"></tbody>
-</table>
+<table><tr><th>Tarikh</th><th>Item</th><th>Jenis</th><th>Qty</th><th>Staff</th></tr>
+<tbody id="history"></tbody></table>
 </div>
 
 <script>
-let data = JSON.parse(localStorage.getItem('inout') || '[]');
+const DATA = {
+"STORE": {
+"Welding Use": ["2.6MM ROD WELDING","3.2MM ROD WELDING","4.0MM ROD WELDING","5.0MM ROD WELDING",'4" CUTTING DISC','14" CUTTING DISC','16" CUTTING DISC','4" GRINDING DISC',"GLOVE WELDING","SLATE PENCIL"],
+"Store Use": ["SPRAY(BLACK)","SPRAY(WHITE)","SPRAY(RED)","SPRAY(YELLOW)","SPRAY(LIGHT BLUE)","THINNER","AWAS-WARNING TAPE","WALLPLUG","SPARK PLUG(PANJANG)","SPARK PLUG(PENDEK)",'DIAMOND BLADE 14" ROAD CUTTER']
+},
+"FLEET": {
+"AIR FILTER": ["A-1369","A-1392","A-2604","A-2608","A-2760","A-2778","A-7490","P82 1938"],
+"OIL FILTER": ["O-1631","O-1637","0-1640","O-2179","O-2185N","O-2189","O-3142","O-7160","O-7312","O-7319","O-8211"],
+"MINYAK": ["15W40","GEAR OIL 90","20W50","BRAKE OIL","GEAR OIL 140","TF POWER STERENG","POWERTRAIN OIL MESIN","HYDRAULIC OIL","GREASE"],
+"SPRAY": ["BLACK","WHITE","SILVER"],
+"STICKER LORI": ["REFLECTOR BESAR","REFLECTOR KECIL"],
+"CAT": ["ALUMINIUM","BLACK","MAROON","RED OXIDE","SUNRISE YELLOW","SUNRISE","9105-PAPAN"],
+"LAIN-LAIN": ['WIPER 18"','WIPER 20"',"COOLANT MERAH","COOLANT HIJAU","KEPALA BATERI(+)","KEPALA BATERI(-)","AIR BATERI","THINNER","ANTI SMOKE","GAM GASKET","WD-40","DIESEL TREATMENT","DIESEL CONDITIONER","GIGI BUCKET"]
+}
+};
 
+function tukarKategori(){
+  let j=document.getElementById('jenisStore').value;
+  let k=document.getElementById('kategori');
+  k.innerHTML='';
+  Object.keys(DATA[j]).forEach(x=>k.innerHTML+=<option>${x}</option>);
+  tukarItem();
+}
+function tukarItem(){
+  let j=document.getElementById('jenisStore').value;
+  let k=document.getElementById('kategori').value;
+  let b=document.getElementById('barang');
+  b.innerHTML='';
+  DATA[j][k].forEach(x=>b.innerHTML+=<option>${x}</option>);
+}
+
+let data=JSON.parse(localStorage.getItem('inout')||'[]');
 function simpan(jenis){
-  let kategori = document.getElementById('kategori').value;
-  let barang = document.getElementById('barang').value.trim();
-  let qty = Number(document.getElementById('qty').value);
-  let staff = document.getElementById('staff').value.trim();
-  if(!barang  !qty  !staff){ alert('Isi nama barang, qty dan nama staff dulu'); return; }
-  let tarikh = new Date().toLocaleString('ms-MY');
-  data.unshift({kategori,barang,qty,staff,jenis,tarikh});
-  localStorage.setItem('inout', JSON.stringify(data));
-  document.getElementById('barang').value='';
-  document.getElementById('qty').value='';
-  tunjuk();
-}
-
-function tunjuk(){
-  let stok = {};
-  data.forEach(d=>{
-    let key = d.kategori + ' - ' + d.barang;
-    if(!stok[key]) stok[key]=0;
-    stok[key] += d.jenis=='IN' ? d.qty : -d.qty;
-  });
-  let s='';
-  for(let k in stok) s += <div class="stok"><span>${k}</span><b>${stok[k]}</b></div>;
-  document.getElementById('stokList').innerHTML = s || 'Belum ada barang';
-
-  let h='';
-  data.forEach(d=>{
-    h += <tr><td>${d.tarikh}</td><td>${d.kategori}<br>${d.barang}</td><td style="color:${d.jenis=='IN'?'#22c55e':'#ef4444'}"><b>${d.jenis}</b></td><td>${d.qty}</td><td>${d.staff}</td></tr>;
-  });
-  document.getElementById('history').innerHTML = h;
-}
-tunjuk();
-</script>
-</body>
-</html>
-
+  let store=document.getElementById('jenisStore').value;
+  let kategori=document.getElementById('kategori').value;
