@@ -59,7 +59,7 @@ body{background:#fff;color:#000;padding:0}
 </div>
 <div class="card"><h3>Stok Semasa</h3><div id="stokList">Loading...</div>
 </div>
-<div class="card"><h3>Stock Card Lejar</h3>
+<div class="card"><h3>Stock Card Lejar (STORE &amp; FLEET)</h3>
 <label>Filter Bulan</label>
 <select id="filterBulan" onchange="tunjuk()">
 <option value="0">Semua Bulan</option>
@@ -222,7 +222,7 @@ var filter=Number(document.getElementById('filterBulan').value);
 var pilihK=document.getElementById('filterKategori').value;
 var pilihI=document.getElementById('filterItem').value;
 var pilihJ=document.getElementById('filterJenis').value;
-var h='<h2>Stock Card Lejar</h2>';
+var h='<h2>Stock Card Lejar (STORE & FLEET)</h2>';
 h+='<table border=1 cellspacing=0 cellpadding=5 style="border-collapse:collapse;width:100%">';
 h+='<tr><th>Tarikh</th><th>Bulan</th><th>Jenis</th><th>Kategori</th><th>Item</th><th>IN</th><th>OUT</th><th>Balance</th><th>Staff/Remark</th></tr>';
 for(var i=0;i<data.length;i++){
