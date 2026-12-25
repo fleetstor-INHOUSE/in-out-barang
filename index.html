@@ -76,6 +76,10 @@ body{background:#fff;color:#000;padding:0}
 <option value="11">Nov</option>
 <option value="12">Dec</option>
 </select>
+<label>Filter Kategori</label>
+<select id="filterKategori" onchange="tunjuk()"><option value="">Semua Kategori</option></select>
+<label>Filter Item</label>
+<select id="filterItem" onchange="tunjuk()"><option value="">Semua Item</option></select>
 <table><tr><th>Tarikh</th><th>Bulan</th><th>Kategori</th><th>Item</th><th>IN</th><th>OUT</th><th>Balance</th><th>Staff</th><th></th></tr>
 <tbody id="history"></tbody></table></div>
 </div>
@@ -156,11 +160,31 @@ if(s==''){s='Belum ada barang';}
 document.getElementById('stokList').innerHTML=s;
 var bulanNama=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var filter=Number(document.getElementById('filterBulan').value);
+var fk=document.getElementById('filterKategori');
+var fi=document.getElementById('filterItem');
+var pilihK=fk.value;
+var pilihI=fi.value;
+var senaraiK='<option value="">Semua Kategori</option>';
+var senaraiI='<option value="">Semua Item</option>';
+for(var j=0;j<data.length;j++){
+if(senaraiK.indexOf('>'+data[j].kategori+'<')<0){senaraiK+='<option>'+data[j].kategori+'</option>';}
+if(senaraiI.indexOf('>'+data[j].barang+'<')<0){senaraiI+='<option>'+data[j].barang+'</option>';}
+}
+fk.innerHTML=senaraiK;
+fi.innerHTML=senaraiI;
+fk.value=pilihK;
+fi.value=pilihI;
 for(i=0;i<data.length;i++){
 d=data[i];
 var bln=Number(d.tarikh.split('/')[1]);
 if(filter>0){
 if(bln!=filter){continue;}
+if(pilihK!=''){
+if(d.kategori!=pilihK){continue;}
+}
+if(pilihI!=''){
+if(d.barang!=pilihI){continue;}
+}
 }
 var masuk='';var keluar='';
 if(d.jenis=='IN'){masuk=d.qty;}
