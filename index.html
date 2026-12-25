@@ -76,7 +76,7 @@ body{background:#fff;color:#000;padding:0}
 <option value="11">Nov</option>
 <option value="12">Dec</option>
 </select>
-<table><tr><th>Tarikh</th><th>Bulan</th><th>Item</th><th>IN</th><th>OUT</th><th>Balance</th><th>Staff</th><th></th></tr>
+<table><tr><th>Tarikh</th><th>Bulan</th><th>Kategori</th><th>Item</th><th>IN</th><th>OUT</th><th>Balance</th><th>Staff</th><th></th></tr>
 <tbody id="history"></tbody></table></div>
 </div>
 <div id="printArea"></div>
@@ -165,7 +165,7 @@ if(bln!=filter){continue;}
 var masuk='';var keluar='';
 if(d.jenis=='IN'){masuk=d.qty;}
 if(d.jenis=='OUT'){keluar=d.qty;}
-h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'<br>'+d.kategori+'<br>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
+h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.kategori+'</td><td>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
 }
 document.getElementById('history').innerHTML=h;
 }
