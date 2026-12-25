@@ -39,6 +39,7 @@ body{background:#fff;color:#000;padding:0}
 <button class="in" onclick="simpan('IN')">+ IN</button>
 <button class="out" onclick="simpan('OUT')">- OUT</button>
 <button class="print" style="background:#3b82f6;color:#fff" onclick="tambahItemBaru()">+ ITEM BARU</button>
+<button class="print" style="background:#dc2626;color:#fff" onclick="padamItem()">PADAM ITEM</button>
 <button class="print" onclick="printStok()">PRINT</button>
 </div>
 <div class="card">
@@ -150,6 +151,41 @@ tukarItem();
 document.getElementById('barang').value=nama;
 alert(nama+' dah tambah dalam '+k);
 }
+var itemDimuat=false;
+function muatItem(){
+ if(itemDimuat)return;itemDimuat=true;
+ fetch(DB.replace('inout.json','items.json')).then(function(r){return r.json();}).then(function(obj){
+  if(obj){for(var k in obj){var x=obj[k];
+   if(DATA[x.store]&&DATA[x.store][x.kategori]&&DATA[x.store][x.kategori].indexOf(x.barang)<0){
+    DATA[x.store][x.kategori].push(x.barang);}}}
+  return fetch(DB.replace('inout.json','padam.json'));
+ }).then(function(r){return r.json();}).then(function(obj){
+  if(obj){for(var k in obj){var x=obj[k];
+   if(DATA[x.store]&&DATA[x.store][x.kategori]){
+    var i=DATA[x.store][x.kategori].indexOf(x.barang);
+    if(i>=0)DATA[x.store][x.kategori].splice(i,1);}}}
+  var kat=document.getElementById('kategori').value;
+  tukarKategori();
+  if(kat)document.getElementById('kategori').value=kat;
+  tukarItem();
+ }).catch(function(){});
+}
+function padamItem(){
+ var j=document.getElementById('jenisStore').value;
+ var k=document.getElementById('kategori').value;
+ var b=document.getElementById('barang').value;
+ if(!b){alert('Pilih item dulu');return;}
+ if(!confirm('Padam '+b+' dari dropdown? Rekod lejar kekal.'))return;
+ fetch(DB.replace('inout.json','padam.json'),{method:'POST',body:JSON.stringify({store:j,kategori:k,barang:b})})
+ .then(function(){
+  var i=DATA[j][k].indexOf(b);
+  if(i>=0)DATA[j][k].splice(i,1);
+  tukarKategori();
+  document.getElementById('kategori').value=k;
+  tukarItem();
+  alert(b+' dah padam dari dropdown');
+ });
+}
 function simpan(jenis){
 var qty=Number(document.getElementById('qty').value);
 var staff=document.getElementById('staff').value;
@@ -183,7 +219,7 @@ var p=tarikhBaru.split('/');
 var tsBaru=new Date(p[2]+'-'+p[1]+'-'+p[0]).getTime()+(d.ts%86400000);
 var ubah={qty:Number(qtyBaru),staff:staffBaru,tarikh:tarikhBaru,ts:tsBaru};
 fetch(BASE+'/'+key+'.json',{method:'PATCH',body:JSON.stringify(ubah)}).then(function(){alert('Rekod dah edit');muat();});
-}function muat(){
+}function muat(){muatItem();
 fetch(DB).then(function(r){return r.json();}).then(function(obj){
 data=[];if(obj){for(var k in obj){obj[k]._key=k;data.push(obj[k]);}}
 data.sort(function(a,b){return b.ts-a.ts;});tunjuk();
