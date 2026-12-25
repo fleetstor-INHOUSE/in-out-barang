@@ -60,6 +60,15 @@ body{background:#fff;color:#000;padding:0}
 <div class="card"><h3>Stok Semasa</h3><div id="stokList">Loading...</div>
 </div>
 <div class="card"><h3>Stock Card Lejar (STORE &amp; FLEET)</h3>
+<label>Filter Tahun</label>
+<select id="filterTahun" onchange="tunjuk()">
+<option value="">Semua Tahun</option>
+<option>2026</option>
+<option>2027</option>
+<option>2028</option>
+<option>2029</option>
+<option>2030</option>
+</select>
 <label>Filter Bulan</label>
 <select id="filterBulan" onchange="tunjuk()">
 <option value="0">Semua Bulan</option>
@@ -195,6 +204,10 @@ fi.value=pilihI;
 for(i=0;i<data.length;i++){
 d=data[i];
 var bln=Number(d.tarikh.split('/')[1]);
+var thn=d.tarikh.split('/')[2];
+if(pilihT!=''){
+if(thn!=pilihT){continue;}
+}
 if(filter>0){
 if(bln!=filter){continue;}
 }
@@ -205,6 +218,7 @@ if(pilihI!=''){
 if(d.barang!=pilihI){continue;}
 }
 var pilihJ=document.getElementById('filterJenis').value;
+var pilihT=document.getElementById('filterTahun').value;
 if(pilihJ!=''){
 if(d.store!=pilihJ){continue;}
 }
@@ -222,12 +236,17 @@ var filter=Number(document.getElementById('filterBulan').value);
 var pilihK=document.getElementById('filterKategori').value;
 var pilihI=document.getElementById('filterItem').value;
 var pilihJ=document.getElementById('filterJenis').value;
+var pilihT=document.getElementById('filterTahun').value;
 var h='<h2>Stock Card Lejar (STORE & FLEET)</h2>';
 h+='<table border=1 cellspacing=0 cellpadding=5 style="border-collapse:collapse;width:100%">';
 h+='<tr><th>Tarikh</th><th>Bulan</th><th>Jenis</th><th>Kategori</th><th>Item</th><th>IN</th><th>OUT</th><th>Balance</th><th>Staff/Remark</th></tr>';
 for(var i=0;i<data.length;i++){
 var d=data[i];
 var bln=Number(d.tarikh.split('/')[1]);
+var thn=d.tarikh.split('/')[2];
+if(pilihT!=''){
+if(thn!=pilihT){continue;}
+}
 if(filter>0){
 if(bln!=filter){continue;}
 }
