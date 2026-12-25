@@ -21,7 +21,7 @@ th,td{border-bottom:1px solid #444;padding:8px 4px;text-align:left}th{color:#FFD
 #printArea{display:none}
 @media print{
 body{background:#fff;color:#000;padding:0}
-.noPrint{display:none!important}
+.noPrint{display:none}
 #printArea{display:block;color:#000}
 #printArea h2{text-align:center}
 #printArea table{width:100%;border-collapse:collapse}
@@ -53,28 +53,72 @@ body{background:#fff;color:#000;padding:0}
 <button class="out" onclick="simpan('OUT')">- BARANG KELUAR (OUT)</button>
 </div>
 <div class="card"><h3>Stok Semasa</h3><div id="stokList">Loading...</div>
-<button class="print" onclick="printStok()">🖨 PRINT STOCK CARD</button></div>
+<button class="print" onclick="printStok()">PRINT STOCK CARD</button></div>
 <div class="card"><h3>History</h3>
 <table><tr><th>Tarikh</th><th>Item</th><th>Jenis</th><th>Qty</th><th>Staff</th><th></th></tr>
 <tbody id="history"></tbody></table></div>
 </div>
 <div id="printArea"></div>
 <script>
-var BASE="https://fleetstor-inhouse-default-rtdb.asia-southeast1.firebasedatabase.app/fleetstor/inout";
-var DB=BASE+".json";
+var BASE='https://fleetstor-inhouse-default-rtdb.asia-southeast1.firebasedatabase.app/fleetstor/inout';
+var DB=BASE+'.json';
 var DATA={
 STORE:{
-"Welding Use":["2.6MM ROD WELDING","3.2MM ROD WELDING","4.0MM ROD WELDING","5.0MM ROD WELDING","4 INCI CUTTING DISC","14 INCI CUTTING DISC","16 INCI CUTTING DISC","4 INCI GRINDING DISC","GLOVE WELDING","SLATE PENCIL"],
-"Store Use":["SPRAY(BLACK)","SPRAY(WHITE)","SPRAY(RED)","SPRAY(YELLOW)","SPRAY(LIGHT BLUE)","THINNER","AWAS-WARNING TAPE","WALLPLUG","SPARK PLUG(PANJANG)","SPARK PLUG(PENDEK)","DIAMOND BLADE 14 INCI ROAD CUTTER"]
+'Welding Use':['2.6MM ROD WELDING','3.2MM ROD WELDING','4.0MM ROD WELDING','5.0MM ROD WELDING','4 INCI CUTTING DISC','14 INCI CUTTING DISC','16 INCI CUTTING DISC','4 INCI GRINDING DISC','GLOVE WELDING','SLATE PENCIL'],
+'Store Use':['SPRAY(BLACK)','SPRAY(WHITE)','SPRAY(RED)','SPRAY(YELLOW)','SPRAY(LIGHT BLUE)','THINNER','AWAS-WARNING TAPE','WALLPLUG','SPARK PLUG(PANJANG)','SPARK PLUG(PENDEK)','DIAMOND BLADE 14 INCI ROAD CUTTER']
 },
 FLEET:{
-"AIR FILTER":["A-1369","A-1392","A-2604","A-2608","A-2760","A-2778","A-7490","P82 1938"],
-"OIL FILTER":["O-1631","O-1637","0-1640","O-2179","O-2185N","O-2189","O-3142","O-7160","O-7312","O-7319","O-8211"],
-"MINYAK":["15W40","GEAR OIL 90","20W50","BRAKE OIL","GEAR OIL 140","TF POWER STERENG","POWERTRAIN OIL MESIN","HYDRAULIC OIL","GREASE"],
-"SPRAY":["BLACK","WHITE","SILVER"],
-"STICKER LORI":["REFLECTOR BESAR","REFLECTOR KECIL"],
-"CAT":["ALUMINIUM","BLACK","MAROON","RED OXIDE","SUNRISE YELLOW","SUNRISE","9105-PAPAN"],
-"LAIN-LAIN":["WIPER 18 INCI","WIPER 20 INCI","COOLANT MERAH","COOLANT HIJAU","KEPALA BATERI(+)","KEPALA BATERI(-)","AIR BATERI","THINNER","ANTI SMOKE","GAM GASKET","WD-40","DIESEL TREATMENT","DIESEL CONDITIONER","GIGI BUCKET"]
+'AIR FILTER':['A-1369','A-1392','A-2604','A-2608','A-2760','A-2778','A-7490','P82 1938'],
+'OIL FILTER':['O-1631','O-1637','0-1640','O-2179','O-2185N','O-2189','O-3142','O-7160','O-7312','O-7319','O-8211'],
+'MINYAK':['15W40','GEAR OIL 90','20W50','BRAKE OIL','GEAR OIL 140','TF POWER STERENG','POWERTRAIN OIL MESIN','HYDRAULIC OIL','GREASE'],
+'SPRAY':['BLACK','WHITE','SILVER'],
+'STICKER LORI':['REFLECTOR BESAR','REFLECTOR KECIL'],
+'CAT':['ALUMINIUM','BLACK','MAROON','RED OXIDE','SUNRISE YELLOW','SUNRISE','9105-PAPAN'],
+'LAIN-LAIN':['WIPER 18 INCI','WIPER 20 INCI','COOLANT MERAH','COOLANT HIJAU','KEPALA BATERI(+)','KEPALA BATERI(-)','AIR BATERI','THINNER','ANTI SMOKE','GAM GASKET','WD-40','DIESEL TREATMENT','DIESEL CONDITIONER','GIGI BUCKET']
 }
 };
-function isiDropdown(id,list){var s=document.getElementById(id
+function isiDropdown(id,list){var s=document.getElementById(id);s.innerHTML='';for(var i=0;i<list.length;i++){var o=document.createElement('option');o.value=list[i];o.text=list[i];s.appendChild(o);}}
+function tukarKategori(){var j=document.getElementById('jenisStore').value;isiDropdown('kategori',Object.keys(DATA[j]));tukarItem();}
+function tukarItem(){var j=document.getElementById('jenisStore').value;var k=document.getElementById('kategori').value;isiDropdown('barang',DATA[j][k]);}
+var data=[],stokSemasa={};
+function simpan(jenis){
+var qty=Number(document.getElementById('qty').value);
+var staff=document.getElementById('staff').value;
+var t=document.getElementById('tarikh').value;
+if(!t!qty!staff){alert('Isi tarikh, qty dan nama staff dulu');return;}
+var p=t.split('-');
+var rekod={store:document.getElementById('jenisStore').value,kategori:document.getElementById('kategori').value,barang:document.getElementById('barang').value,qty:qty,staff:staff,jenis:jenis,tarikh:p[2]+'/'+p[1]+'/'+p[0],ts:new Date(t).getTime()+(Date.now()%86400000)};
+fetch(DB,{method:'POST',body:JSON.stringify(rekod)}).then(function(){document.getElementById('qty').value='';alert(jenis+' berjaya');muat();}).catch(function(){alert('Gagal simpan, check internet');});
+}
+function padam(btn){
+var key=btn.getAttribute('data-key');
+if(!confirm('Padam rekod ni?')){return;}
+fetch(BASE+'/'+key+'.json',{method:'DELETE'}).then(function(){alert('Rekod dipadam');muat();});
+}
+function muat(){
+fetch(DB).then(function(r){return r.json();}).then(function(obj){
+data=[];if(obj){for(var k in obj){obj[k]._key=k;data.push(obj[k]);}}
+data.sort(function(a,b){return b.ts-a.ts;});tunjuk();
+}).catch(function(){});
+}
+function tunjuk(){
+var stok={},s='',h='',i,d,key;
+for(i=data.length-1;i>=0;i--){d=data[i];key=d.store+' / '+d.kategori+' / '+d.barang;stok[key]=(stok[key]||0)+(d.jenis=='IN'?d.qty:-d.qty);}
+stokSemasa=stok;
+for(key in stok){s+='<div class=stok><span>'+key+'</span><b>'+stok[key]+'</b></div>';}
+document.getElementById('stokList').innerHTML=s||'Belum ada barang';
+for(i=0;i<data.length;i++){d=data[i];h+='<tr><td>'+d.tarikh+'</td><td>'+d.store+'<br>'+d.kategori+'<br>'+d.barang+'</td><td><b>'+d.jenis+'</b></td><td>'+d.qty+'</td><td>'+d.staff+'</td><td><button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';}
+document.getElementById('history').innerHTML=h;
+}
+function printStok(){
+var h='<h2>STOCK CARD - IN / OUT BARANG (IN-HOUSE)</h2><p>Tarikh print: '+new Date().toLocaleDateString('ms-MY')+'</p><table><tr><th>Bil</th><th>Item</th><th>Stok</th></tr>';
+var bil=1;for(var key in stokSemasa){h+='<tr><td>'+(bil++)+'</td><td>'+key+'</td><td><b>'+stokSemasa[key]+'</b></td></tr>';}
+h+='</table>';
+document.getElementById('printArea').innerHTML=h;
+window.print();
+}
+document.getElementById('tarikh').value=new Date().toISOString().slice(0,10);
+tukarKategori();muat();setInterval(muat,5000);
+</script>
+</body>
+</html>
