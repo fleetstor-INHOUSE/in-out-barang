@@ -80,6 +80,12 @@ body{background:#fff;color:#000;padding:0}
 <select id="filterKategori" onchange="tunjuk()"><option value="">Semua Kategori</option></select>
 <label>Filter Item</label>
 <select id="filterItem" onchange="tunjuk()"><option value="">Semua Item</option></select>
+<label>Filter Jenis</label>
+<select id="filterJenis" onchange="tunjuk()">
+<option value="">Semua Jenis</option>
+<option value="STORE">STORE</option>
+<option value="FLEET">FLEET</option>
+</select>
 <table><tr><th>Tarikh</th><th>Bulan</th><th>Kategori</th><th>Item</th><th>IN</th><th>OUT</th><th>Balance</th><th>Staff</th><th></th></tr>
 <tbody id="history"></tbody></table></div>
 </div>
@@ -185,6 +191,9 @@ if(d.kategori!=pilihK){continue;}
 if(pilihI!=''){
 if(d.barang!=pilihI){continue;}
 }
+var pilihJ=document.getElementById('filterJenis').value;
+if(pilihJ!=''){
+if(d.store!=pilihJ){continue;}
 }
 var masuk='';var keluar='';
 if(d.jenis=='IN'){masuk=d.qty;}
