@@ -191,6 +191,8 @@ var fk=document.getElementById('filterKategori');
 var fi=document.getElementById('filterItem');
 var pilihK=fk.value;
 var pilihI=fi.value;
+var pilihJ=document.getElementById('filterJenis').value;
+var pilihT=document.getElementById('filterTahun').value;
 var senaraiK='<option value="">Semua Kategori</option>';
 var senaraiI='<option value="">Semua Item</option>';
 for(var j=0;j<data.length;j++){
@@ -217,8 +219,6 @@ if(d.kategori!=pilihK){continue;}
 if(pilihI!=''){
 if(d.barang!=pilihI){continue;}
 }
-var pilihJ=document.getElementById('filterJenis').value;
-var pilihT=document.getElementById('filterTahun').value;
 if(pilihJ!=''){
 if(d.store!=pilihJ){continue;}
 }
