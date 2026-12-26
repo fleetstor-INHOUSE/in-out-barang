@@ -59,7 +59,7 @@ body{background:#fff;color:#000;padding:0}
 <label>Nama Staff</label>
 <input id="staff" placeholder="Nama Staff">
 </div>
-<div class="card"><h3>Stok Semasa</h3><div id="stokList">Loading...</div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>Stok Semasa</h3><select id="filterJenisStok" onchange="tunjuk()" style="width:auto"><option value="">Semua Jenis</option><option>STORE</option><option>FLEET</option></select></div><div id="stokList">Loading..</div>
 </div>
 <div class="card"><h3>Stock Card Lejar (STORE &amp; FLEET)</h3>
 <label>Filter Tahun</label>
@@ -230,7 +230,8 @@ if(d.jenis=='OUT'){stok[key]=stok[key]-d.qty;}
 d._bal=stok[key];
 }
 stokSemasa=stok;
-for(key in stok){s+='<div class=stok><span>'+key+'</span><b>'+stok[key]+'</b></div>';}
+var pilihJS=document.getElementById('filterJenisStok').value;
+for(key in stok){if(pilihJS==''||key.indexOf(pilihJS+' / ')==0){s+='<div class=stok><span>'+key+'</span><b>'+stok[key]+'</b></div>';}}
 if(s==''){s='Belum ada barang';}
 document.getElementById('stokList').innerHTML=s;
 var bulanNama=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
