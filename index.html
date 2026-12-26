@@ -133,21 +133,15 @@ tukarItem();
 }
 function tukarItem(){var j=document.getElementById('jenisStore').value;var k=document.getElementById('kategori').value;isiDropdown('barang',DATA[j][k]);}
 var data=[],stokSemasa={};
-var OPENING={};
-function okunci(s,k,b){
-return (s+'|'+k+'|'+b).replace(/[.#$\[\]\/]/g,'_');
-}
-function editOpening(s,k,b){
-var key=okunci(s,k,b);
-var v=prompt('Opening Balance: '+b,OPENING[key]||0);
+function editOpening(btn){
+var key=btn.getAttribute('data-key');
+var d=null;
+for(var i=0;i<data.length;i++){if(data[i]._key==key)d=data[i];}
+if(!d)return;
+var v=prompt('Opening Balance: '+d.barang,d.opening||0);
 if(v===null)return;
-OPENING[key]=Number(v)||0;
-var url=DB.replace('inout.json','opening/'+encodeURIComponent(key)+'.json');
-fetch(url,{method:'PUT',body:JSON.stringify(OPENING[key])}).then(function(){tunjuk();});
+fetch(BASE+'/'+key+'/opening.json',{method:'PUT',body:JSON.stringify(Number(v)||0)}).then(function(){muat();});
 }
-fetch(DB.replace('inout.json','opening.json'))
-.then(function(r){return r.json();})
-.then(function(o){OPENING=o||{};tunjuk();});
 function tambahItemBaru(){
 var j=document.getElementById('jenisStore').value;
 var k=document.getElementById('kategori').value;
@@ -243,7 +237,8 @@ function tunjuk(){isiTahun();
 var stok={},s='',h='',i,d,key;
 for(i=data.length-1;i>=0;i--){
 d=data[i];key=d.store+' / '+d.kategori+' / '+d.barang;
-if(stok[key]===undefined){stok[key]=OPENING[okunci(d.store,d.kategori,d.barang)]||0;}
+if(stok[key]===undefined){stok[key]=0;}
+if(d.opening!==undefined&&d.opening!==null){stok[key]=Number(d.opening)||0;}
 if(d.jenis=='IN'){stok[key]=stok[key]+d.qty;}
 if(d.jenis=='OUT'){stok[key]=stok[key]-d.qty;}
 d._bal=stok[key];
@@ -293,7 +288,7 @@ if(d.store!=pilihJ){continue;}
 var masuk='';var keluar='';
 if(d.jenis=='IN'){masuk=d.qty;}
 if(d.jenis=='OUT'){keluar=d.qty;}
-h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'</td><td>'+d.kategori+'</td><td>'+d.barang+' <button onclick="editOpening(\''+d.store+'\',\''+d.kategori+'\',\''+d.barang+'\')">Opening: '+(OPENING[okunci(d.store,d.kategori,d.barang)]||0)+'</button></td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td>'+(d.remark||'')+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
+h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'</td><td>'+d.kategori+'</td><td>'+d.barang+' <button onclick="editOpening(this)" data-key="'+d._key+'">Opening: '+(d.opening||0)+'</button></td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td>'+(d.remark||'')+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
 }
 document.getElementById('history').innerHTML=h;
 }
