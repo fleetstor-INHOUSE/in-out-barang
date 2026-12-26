@@ -94,7 +94,7 @@ body{background:#fff;color:#000;padding:0}
 <option value="STORE">STORE</option>
 <option value="FLEET">FLEET</option>
 </select>
-<table><tr><th>Tarikh</th><th>Bulan</th><th>Jenis</th><th>Kategori</th><th>Item</th><th>IN</th><th>OUT</th><th>Balance</th><th>Staff</th><th></th></tr>
+<table><tr><th>Tarikh</th><th>Bulan</th><th>Jenis</th><th>Kategori</th><th>Item</th><th>IN</th><th>OUT</th><th>Balance</th><th>Nama</th><th>Remarks</th><th></th></tr>
 <tbody id="history"></tbody></table></div>
 </div>
 <div id="printArea"></div>
@@ -208,13 +208,14 @@ if(data[i]._key==key){d=data[i];}
 if(!d){return;}
 var qtyBaru=prompt('Qty baru:',d.qty);
 if(qtyBaru==null){return;}
-var staffBaru=prompt('Nama staff:',d.staff);
-if(staffBaru==null){return;}
+var staffBaru=prompt('Nama:',d.staff);
+var remarkBaru=prompt('Remarks:',d.remark||'');
+if(remarkBaru==null){return;}
 var tarikhBaru=prompt('Tarikh (dd/mm/yyyy):',d.tarikh);
 if(tarikhBaru==null){return;}
 var p=tarikhBaru.split('/');
 var tsBaru=new Date(p[2]+'-'+p[1]+'-'+p[0]).getTime()+(d.ts%86400000);
-var ubah={qty:Number(qtyBaru),staff:staffBaru,tarikh:tarikhBaru,ts:tsBaru};
+var ubah={qty:Number(qtyBaru),staff:staffBaru,remark:remarkBaru,tarikh:tarikhBaru,ts:tsBaru};
 fetch(BASE+'/'+key+'.json',{method:'PATCH',body:JSON.stringify(ubah)}).then(function(){alert('Rekod dah edit');muat();});
 }function muat(){muatItem();
 fetch(DB).then(function(r){return r.json();}).then(function(obj){
@@ -276,7 +277,7 @@ if(d.store!=pilihJ){continue;}
 var masuk='';var keluar='';
 if(d.jenis=='IN'){masuk=d.qty;}
 if(d.jenis=='OUT'){keluar=d.qty;}
-h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'</td><td>'+d.kategori+'</td><td>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
+h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'</td><td>'+d.kategori+'</td><td>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td>'+(d.remark||'')+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
 }
 document.getElementById('history').innerHTML=h;
 }
