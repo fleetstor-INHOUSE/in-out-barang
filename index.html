@@ -152,6 +152,7 @@ if(nama==''){return;}
 if(DATA[j][k].indexOf(nama)>=0){alert('Item ni dah ada');return;}
 DATA[j][k].push(nama);
 fetch(DB.replace('inout.json','items.json'),{method:'POST',body:JSON.stringify({store:j,kategori:k,barang:nama})});
+fetch(DB.replace('inout.json','padam.json')).then(function(r){return r.json();}).then(function(obj){if(obj)for(var key in obj){var x=obj[key];if(x.store==j&&x.kategori==k&&x.barang==nama)fetch(DB.replace('inout.json','padam/'+key+'.json'),{method:'DELETE'});}});
 tukarKategori();
 document.getElementById('kategori').value=k;
 tukarItem();
