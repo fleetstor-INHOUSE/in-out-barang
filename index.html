@@ -290,7 +290,7 @@ if(d.store!=pilihJ){continue;}
 var masuk='';var keluar='';
 if(d.jenis=='IN'){masuk=d.qty;}
 if(d.jenis=='OUT'){keluar=d.qty;}
-h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'</td><td>'+d.kategori+'</td><td>'+d.barang+' <button onclick="editOpening(this)" data-key="'+d._key+'">Opening: '+(d.opening||0)+'</button></td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td>'+(d.remark||'')+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
+h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'</td><td>'+d.kategori+'</td><td>'+d.barang+' <button style="width:auto;padding:4px 8px;font-size:12px;margin-top:4px" onclick="editOpening(this)" data-key="'+d._key+'">Opening: '+(d.opening||0)+'</button></td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td>'+(d.remark||'')+'</td><td><button class=padam data-key='+d._key+' onclick=editRekod(this)>Edit</button> <button class=padam data-key='+d._key+' onclick=padam(this)>Padam</button></td></tr>';
 }
 document.getElementById('history').innerHTML=h;
 }
