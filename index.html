@@ -342,6 +342,7 @@ if(d.store!=pilihJ){continue;}
 var masuk='';var keluar='';
 if(d.jenis=='IN'){masuk=d.qty;}else{keluar=d.qty;}
 var remark=d.remark||'';
+if(d.opening!==undefined&&d.opening!==''){h+='<tr><td></td><td>'+bulanNama[bln]+'</td><td>'+d.store+'</td><td>'+d.kategori+'</td><td>'+d.barang+'</td><td></td><td></td><td><b>'+d.opening+'</b></td><td>Opening Balance</td></tr>';}
 h+='<tr><td>'+d.tarikh+'</td><td>'+bulanNama[bln]+'</td><td>'+d.store+'</td><td>'+d.kategori+'</td><td>'+d.barang+'</td><td>'+masuk+'</td><td>'+keluar+'</td><td><b>'+d._bal+'</b></td><td>'+d.staff+'</td><td>'+remark+'</td></tr>';
 }
 h+='</table>';
