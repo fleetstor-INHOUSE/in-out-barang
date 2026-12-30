@@ -102,6 +102,30 @@ margin-left:0;
 <script>
 var BASE='https://fleetstor-inhouse-default-rtdb.asia-southeast1.firebasedatabase.app/fleetstor/inout';
 var DB=BASE+'.json';
+var APIKEY='AIzaSyAHerY8UrB0SL0gvAuRYdPdJX4CvXTZeGI';
+var TOKEN=sessionStorage.getItem('token')||'';
+var fetchAsal=window.fetch;
+window.fetch=function(url,opt){
+ if(TOKEN&&typeof url=='string'&&url.indexOf('firebasedatabase.app')>-1){
+  url+=(url.indexOf('?')>-1?'&':'?')+'auth='+TOKEN;
+ }
+ return fetchAsal(url,opt);
+};
+async function login(){
+ var masa=Number(sessionStorage.getItem('tokenMasa')||0);
+ if(TOKEN&&Date.now()-masa<50*60*1000){return true;}
+ var email=prompt('Email:');
+ if(!email){return false;}
+ var pass=prompt('Password:');
+ if(!pass){return false;}
+ var r=await fetchAsal('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass,returnSecureToken:true})});
+ var d=await r.json();
+ if(!d.idToken){alert('Login gagal');return false;}
+ TOKEN=d.idToken;
+ sessionStorage.setItem('token',TOKEN);
+ sessionStorage.setItem('tokenMasa',Date.now());
+ return true;
+}
 var DATA={
 STORE:{
 'Welding Use':['2.6MM ROD WELDING','3.2MM ROD WELDING','4.0MM ROD WELDING','5.0MM ROD WELDING','4 INCI CUTTING DISC','14 INCI CUTTING DISC','16 INCI CUTTING DISC','4 INCI GRINDING DISC','GLOVE WELDING','SLATE PENCIL'],
@@ -360,7 +384,7 @@ document.getElementById('printArea').innerHTML=h;
 window.print();
 }
 document.getElementById('tarikh').value=new Date().toISOString().slice(0,10);
-tukarKategori();muat();setInterval(muat,5000);
+tukarKategori();login().then(function(ok){if(ok){muat();}});setInterval(muat,5000);
 </script>
 </body>
 </html>
