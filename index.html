@@ -224,9 +224,17 @@ var remarkBaru=prompt('Remarks:',d.remark||'');
 if(remarkBaru==null){return;}
 var tarikhBaru=prompt('Tarikh (dd/mm/yyyy):',d.tarikh);
 if(tarikhBaru==null){return;}
+var jenisBaru=prompt('Jenis:',d.store);
+if(jenisBaru==null){return;}
+var kategoriBaru=prompt('Kategori:',d.kategori);
+if(kategoriBaru==null){return;}
+var itemBaru=prompt('Item:',d.barang);
+if(itemBaru==null){return;}
+var ioBaru=prompt('Jenis IN/OUT:',d.jenis);
+if(ioBaru==null){return;}
 var p=tarikhBaru.split('/');
 var tsBaru=new Date(p[2]+'-'+p[1]+'-'+p[0]).getTime()+(d.ts%86400000);
-var ubah={qty:Number(qtyBaru),staff:staffBaru,remark:remarkBaru,tarikh:tarikhBaru,ts:tsBaru};
+var ubah={store:jenisBaru,kategori:kategoriBaru,barang:itemBaru,jenis:ioBaru,qty:Number(qtyBaru),staff:staffBaru,remark:remarkBaru,tarikh:tarikhBaru,ts:tsBaru};
 fetch(BASE+'/'+key+'.json',{method:'PATCH',body:JSON.stringify(ubah)}).then(function(){alert('Rekod dah edit');muat();});
 }function muat(){muatItem();
 fetch(DB).then(function(r){return r.json();}).then(function(obj){
