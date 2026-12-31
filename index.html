@@ -37,9 +37,21 @@ margin-left:0;
 </style>
 </head>
 <body>
+<div id="loginBox" style="display:none;max-width:380px;margin:60px auto;background:#222;padding:25px;border-radius:14px">
+<h1 style="margin-top:0">IN / OUT BARANG</h1>
+<p>STORE &amp; FLEET</p>
+<label>Email</label>
+<input id="loginEmail" type="email" autocomplete="username" placeholder="Email">
+<label>Password</label>
+<input id="loginPass" type="password" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key=='Enter')buatLogin()">
+<p id="loginError" style="color:#f87171;min-height:18px"></p>
+<button class="print" onclick="buatLogin()">LOG MASUK</button>
+</div>
+<div id="appBox" style="display:none">
 <div class="noPrint">
 <h1>IN / OUT BARANG (IN-HOUSE)</h1>
 <p>STORE &amp; FLEET - Pilih item, isi qty</p>
+<div style="text-align:right"><button onclick="logKeluar()" style="width:auto;padding:8px 14px;font-size:13px;background:#444;color:#fff">LOG KELUAR</button></div>
 <div class="topbar">
 <button class="in" onclick="simpan('IN')">+ IN</button>
 <button class="out" onclick="simpan('OUT')">- OUT</button>
@@ -98,6 +110,7 @@ margin-left:0;
 <table><tr><th>Tarikh</th><th>Bulan</th><th>Jenis</th><th>Kategori</th><th>Item</th><th>IN</th><th>OUT</th><th>Balance</th><th>Nama</th><th>Remarks</th><th></th></tr>
 <tbody id="history"></tbody></table></div>
 </div>
+</div>
 <div id="printArea"></div>
 <script>
 var BASE='https://fleetstor-inhouse-default-rtdb.asia-southeast1.firebasedatabase.app/fleetstor/inout';
@@ -111,20 +124,45 @@ window.fetch=function(url,opt){
  }
  return fetchAsal(url,opt);
 };
+function tunjukLogin(){
+ document.getElementById('loginBox').style.display='block';
+ document.getElementById('appBox').style.display='none';
+}
+function tunjukApp(){
+ document.getElementById('loginBox').style.display='none';
+ document.getElementById('appBox').style.display='block';
+}
+async function buatLogin(){
+ var email=document.getElementById('loginEmail').value.trim();
+ var pass=document.getElementById('loginPass').value;
+ var err=document.getElementById('loginError');
+ if(!email||!pass){err.textContent='Isi email dan password';return;}
+ err.textContent='Tengah login...';
+ try{
+  var r=await fetchAsal('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass,returnSecureToken:true})});
+  var d=await r.json();
+  if(!d.idToken){err.textContent='Email atau password salah';return;}
+  TOKEN=d.idToken;
+  sessionStorage.setItem('token',TOKEN);
+  sessionStorage.setItem('tokenMasa',Date.now());
+  document.getElementById('loginPass').value='';
+  err.textContent='';
+  tunjukApp();
+  muat();
+ }catch(e){err.textContent='Gagal login, check internet';}
+}
+function logKeluar(){
+ TOKEN='';
+ sessionStorage.removeItem('token');
+ sessionStorage.removeItem('tokenMasa');
+ tunjukLogin();
+}
 async function login(){
  var masa=Number(sessionStorage.getItem('tokenMasa')||0);
- if(TOKEN&&Date.now()-masa<50*60*1000){return true;}
- var email=prompt('Email:');
- if(!email){return false;}
- var pass=prompt('Password:');
- if(!pass){return false;}
- var r=await fetchAsal('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass,returnSecureToken:true})});
- var d=await r.json();
- if(!d.idToken){alert('Login gagal');return false;}
- TOKEN=d.idToken;
- sessionStorage.setItem('token',TOKEN);
- sessionStorage.setItem('tokenMasa',Date.now());
- return true;
+ if(TOKEN&&Date.now()-masa<50*60*1000){tunjukApp();return true;}
+ TOKEN='';
+ tunjukLogin();
+ return false;
 }
 var DATA={
 STORE:{
@@ -260,7 +298,7 @@ var p=tarikhBaru.split('/');
 var tsBaru=new Date(p[2]+'-'+p[1]+'-'+p[0]).getTime()+(d.ts%86400000);
 var ubah={store:jenisBaru,kategori:kategoriBaru,barang:itemBaru,jenis:ioBaru,qty:Number(qtyBaru),staff:staffBaru,remark:remarkBaru,tarikh:tarikhBaru,ts:tsBaru};
 fetch(BASE+'/'+key+'.json',{method:'PATCH',body:JSON.stringify(ubah)}).then(function(){alert('Rekod dah edit');muat();});
-}function muat(){muatItem();
+}function muat(){if(!TOKEN){return;}muatItem();
 fetch(DB).then(function(r){return r.json();}).then(function(obj){
 data=[];if(obj){for(var k in obj){obj[k]._key=k;data.push(obj[k]);}}
 data.sort(function(a,b){return b.ts-a.ts;});tunjuk();
@@ -384,7 +422,7 @@ document.getElementById('printArea').innerHTML=h;
 window.print();
 }
 document.getElementById('tarikh').value=new Date().toISOString().slice(0,10);
-tukarKategori();login().then(function(ok){if(ok){muat();}});setInterval(muat,5000);
+tukarKategori();login().then(function(ok){if(ok){muat();}});setInterval(function(){if(TOKEN){muat();}},5000);
 </script>
 </body>
 </html>
