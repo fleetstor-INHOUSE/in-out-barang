@@ -145,6 +145,7 @@ async function buatLogin(){
   TOKEN=d.idToken;
   sessionStorage.setItem('token',TOKEN);
   sessionStorage.setItem('tokenMasa',Date.now());
+  sessionStorage.setItem('refreshToken',d.refreshToken);
   document.getElementById('loginPass').value='';
   err.textContent='';
   tunjukApp();
@@ -155,11 +156,27 @@ function logKeluar(){
  TOKEN='';
  sessionStorage.removeItem('token');
  sessionStorage.removeItem('tokenMasa');
+ sessionStorage.removeItem('refreshToken');
  tunjukLogin();
+}
+async function renewToken(){
+ var rt=sessionStorage.getItem('refreshToken');
+ if(!rt){return false;}
+ try{
+  var r=await fetchAsal('https://securetoken.googleapis.com/v1/token?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});
+  var d=await r.json();
+  if(!d.id_token){return false;}
+  TOKEN=d.id_token;
+  sessionStorage.setItem('token',TOKEN);
+  sessionStorage.setItem('tokenMasa',Date.now());
+  if(d.refresh_token){sessionStorage.setItem('refreshToken',d.refresh_token);}
+  return true;
+ }catch(e){return false;}
 }
 async function login(){
  var masa=Number(sessionStorage.getItem('tokenMasa')||0);
  if(TOKEN&&Date.now()-masa<50*60*1000){tunjukApp();return true;}
+ if(await renewToken()){tunjukApp();return true;}
  TOKEN='';
  tunjukLogin();
  return false;
@@ -422,7 +439,7 @@ document.getElementById('printArea').innerHTML=h;
 window.print();
 }
 document.getElementById('tarikh').value=new Date().toISOString().slice(0,10);
-tukarKategori();login().then(function(ok){if(ok){muat();}});setInterval(function(){if(TOKEN){muat();}},5000);
+tukarKategori();login().then(function(ok){if(ok){muat();}});setInterval(function(){if(TOKEN){muat();}},5000);setInterval(function(){if(TOKEN){login();}},60000);
 </script>
 </body>
 </html>
